@@ -1,0 +1,13 @@
+[
+  "The module `gallery_dl/extractor/rule34vault.py` must be created and must export three extractor classes: `Rule34vaultTagExtractor`, `Rule34vaultPostExtractor`, and `Rule34vaultPlaylistExtractor`.",
+  "The `Rule34vaultTagExtractor` class must match URLs of the form `https://rule34vault.com/<tag>` (a path segment with no slashes, query strings, or fragments) and must be importable as `rule34vault.Rule34vaultTagExtractor`.",
+  "The `Rule34vaultPostExtractor` class must match URLs of the form `https://rule34vault.com/post/<numeric_id>` and must be importable as `rule34vault.Rule34vaultPostExtractor`.",
+  "The `Rule34vaultPlaylistExtractor` class must match URLs of the form `https://rule34vault.com/playlists/view/<numeric_id>` and must be importable as `rule34vault.Rule34vaultPlaylistExtractor`.",
+  "Media file URLs produced by all three extractors must follow the CDN pattern `https://r34xyz.b-cdn.net/posts/<prefix>/<id>/<id>.(jpg|mp4)`, where `<prefix>` is the first three digits of `<id>`.",
+  "The `Rule34vaultPostExtractor` for post ID 486545 must yield the URL `https://r34xyz.b-cdn.net/posts/486/486545/486545.jpg`.",
+  "The `Rule34vaultPostExtractor` for post ID 382937 (a video) must yield the URL `https://r34xyz.b-cdn.net/posts/382/382937/382937.mp4`.",
+  "The `Rule34vaultTagExtractor` must support paginated retrieval; a request for the first 10 results from a tag URL must return exactly 10 items.",
+  "The `Rule34vaultPlaylistExtractor` for playlist ID 20164 must return all 55 items in the playlist.",
+  "The URL patterns for all three extractor classes must not overlap with URL patterns from any other extractor already registered in gallery-dl, so that each test URL is matched uniquely.",
+  "The new `rule34vault` module must be registered in `gallery_dl/extractor/__init__.py` so that `gallery_dl.extractor.find()` can discover the three extractor classes."
+]

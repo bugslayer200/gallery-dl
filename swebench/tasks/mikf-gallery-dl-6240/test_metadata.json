@@ -1,0 +1,17 @@
+{
+  "test_framework": "pytest",
+  "test_command": "pytest /workspace/repo/test/test_extractor.py::TestExtractorModule::test_unique_pattern_matches -v",
+  "test_files": [
+    "test/results/rule34vault.py"
+  ],
+  "num_test_files": 1,
+  "language": "python",
+  "repo_url": "https://github.com/mikf/gallery-dl.git",
+  "base_commit": "061b27f32990d6fdce76455f3d60808d3e07e861",
+  "repo": "mikf/gallery-dl",
+  "pr_number": 6240,
+  "FAIL_TO_PASS": [
+    "test.test_extractor.TestExtractorModule::test_unique_pattern_matches"
+  ],
+  "PASS_TO_PASS": []
+}

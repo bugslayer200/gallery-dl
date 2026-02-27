@@ -1,0 +1,4638 @@
+diff --git a/.github/workflows/executables.yml b/.github/workflows/executables.yml
+index 940705b7..3899aaf5 100644
+--- a/.github/workflows/executables.yml
++++ b/.github/workflows/executables.yml
+@@ -71,7 +71,7 @@ jobs:
+ 
+     - name: Build executable
+       run: |
+-        pip install requests requests[socks] yt-dlp[default] pyyaml ${{ matrix.python-packages }} pyinstaller
++        pip install requests requests[socks] yt-dlp pyyaml ${{ matrix.python-packages }} pyinstaller
+         python ./scripts/pyinstaller.py --label '${{ env.LABEL }}'
+ 
+     - uses: actions/upload-artifact@v4
+diff --git a/.github/workflows/tests.yml b/.github/workflows/tests.yml
+index 6dc88aa5..719855ce 100644
+--- a/.github/workflows/tests.yml
++++ b/.github/workflows/tests.yml
+@@ -16,7 +16,7 @@ jobs:
+     strategy:
+       fail-fast: false
+       matrix:
+-        python-version: ["3.5", "3.6", "3.7", "3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "pypy3.9"]
++        python-version: ["3.5", "3.6", "3.7", "3.8", "3.9", "3.10", "3.11", "3.12", "pypy3.9"]
+ 
+     steps:
+     - uses: actions/checkout@v4
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 320a5d4b..ba89a7e8 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,45 +1,5 @@
+ # Changelog
+ 
+-## 1.27.7 - 2024-10-25
+-### Extractors
+-#### Additions
+-- [civitai] add extractors for global `models` and `images` ([#6310](https://github.com/mikf/gallery-dl/issues/6310))
+-- [mangadex] add `author` extractor ([#6372](https://github.com/mikf/gallery-dl/issues/6372))
+-- [scrolller] add support ([#295](https://github.com/mikf/gallery-dl/issues/295), [#3418](https://github.com/mikf/gallery-dl/issues/3418), [#5051](https://github.com/mikf/gallery-dl/issues/5051))
+-#### Fixes
+-- [8chan] automatically detect `TOS` cookie name ([#6318](https://github.com/mikf/gallery-dl/issues/6318))
+-- [bunkr] update to new site layout ([#6344](https://github.com/mikf/gallery-dl/issues/6344), [#6352](https://github.com/mikf/gallery-dl/issues/6352), [#6368](https://github.com/mikf/gallery-dl/issues/6368))
+-- [bunkr] send proper `Referer` headers for file downloads ([#6319](https://github.com/mikf/gallery-dl/issues/6319))
+-- [civitai] add `uuid` metadata field & use it as default archive format ([#6326](https://github.com/mikf/gallery-dl/issues/6326))
+-- [civitai] fix "My Reactions" results ([#6263](https://github.com/mikf/gallery-dl/issues/6263))
+-- [civitai] fix `model` file download URLs for tRPC API
+-- [lensdump] fix extraction ([#6313](https://github.com/mikf/gallery-dl/issues/6313))
+-- [pixiv] make retrieving ugoira metadata non-fatal ([#6297](https://github.com/mikf/gallery-dl/issues/6297))
+-- [pixiv] fix exception when processing deleted `sanity_level` works ([#6339](https://github.com/mikf/gallery-dl/issues/6339))
+-- [urlgalleries] fix extraction
+-- [wikimedia] fix non-English Fandom/wiki.gg articles ([#6370](https://github.com/mikf/gallery-dl/issues/6370))
+-#### Improvements
+-- [8chan] support `/last/` thread URLs ([#6318](https://github.com/mikf/gallery-dl/issues/6318))
+-- [bunkr] support `bunkr.ph` and `bunkr.ps` URLs
+-- [newgrounds] support page numbers in URLs ([#6320](https://github.com/mikf/gallery-dl/issues/6320))
+-- [patreon] support `/c/` prefix in creator URLs ([#6348](https://github.com/mikf/gallery-dl/issues/6348))
+-- [pinterest] support `story` pins ([#6188](https://github.com/mikf/gallery-dl/issues/6188), [#6078](https://github.com/mikf/gallery-dl/issues/6078), [#4229](https://github.com/mikf/gallery-dl/issues/4229))
+-- [pixiv] implement `sanity_level` workaround for user artworks results ([#4327](https://github.com/mikf/gallery-dl/issues/4327), [#5435](https://github.com/mikf/gallery-dl/issues/5435), [#6339](https://github.com/mikf/gallery-dl/issues/6339))
+-#### Options
+-- [bluesky] add `quoted` option ([#6323](https://github.com/mikf/gallery-dl/issues/6323))
+-- [pixiv] add `captions` option ([#4327](https://github.com/mikf/gallery-dl/issues/4327))
+-- [reddit] add `embeds` option ([#6357](https://github.com/mikf/gallery-dl/issues/6357))
+-- [vk] add `offset` option ([#6328](https://github.com/mikf/gallery-dl/issues/6328))
+-### Downloaders
+-- [ytdl] implement explicit HLS/DASH handling
+-### Post Processors
+-- add `error` event
+-### Miscellaneous
+-- [cookies] convert Chromium `expires_utc` values to Unix timestamps
+-- [util] add `std` object to global eval namespace ([#6330](https://github.com/mikf/gallery-dl/issues/6330))
+-- add `--print` and `--print-to-file` command-line options ([#6343](https://github.com/mikf/gallery-dl/issues/6343))
+-- use child extractor fallbacks only when a non-user error occurs ([#6329](https://github.com/mikf/gallery-dl/issues/6329))
+-
+ ## 1.27.6 - 2024-10-11
+ ### Extractors
+ #### Additions
+diff --git a/Dockerfile b/Dockerfile
+index fbbd0c59..98f0065a 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -1,4 +1,4 @@
+-FROM python:alpine
++FROM python:3.12-alpine
+ ENV LANG=C.UTF-8
+ 
+ RUN : \
+@@ -12,7 +12,7 @@ RUN : \
+         pip \
+     && python3 -B -m pip --no-cache-dir --no-input --disable-pip-version-check install -U \
+         https://github.com/mikf/gallery-dl/archive/refs/heads/master.tar.gz \
+-        yt-dlp[default] \
++        yt-dlp \
+     && ( rm -rf /root/.cache/pip || true ) \
+     && ( find /usr/local/lib/python3.*/site-packages/setuptools -name __pycache__ -exec rm -rf {} + || true ) \
+     && ( find /usr/local/lib/python3.*/site-packages/wheel      -name __pycache__ -exec rm -rf {} + || true ) \
+diff --git a/README.rst b/README.rst
+index 335101cb..fbb7fa5e 100644
+--- a/README.rst
++++ b/README.rst
+@@ -74,9 +74,9 @@ Standalone Executable
+ Prebuilt executable files with a Python interpreter and
+ required Python packages included are available for
+ 
+-- `Windows <https://github.com/mikf/gallery-dl/releases/download/v1.27.7/gallery-dl.exe>`__
++- `Windows <https://github.com/mikf/gallery-dl/releases/download/v1.27.6/gallery-dl.exe>`__
+   (Requires `Microsoft Visual C++ Redistributable Package (x86) <https://aka.ms/vs/17/release/vc_redist.x86.exe>`__)
+-- `Linux   <https://github.com/mikf/gallery-dl/releases/download/v1.27.7/gallery-dl.bin>`__
++- `Linux   <https://github.com/mikf/gallery-dl/releases/download/v1.27.6/gallery-dl.bin>`__
+ 
+ 
+ Nightly Builds
+diff --git a/docs/configuration.rst b/docs/configuration.rst
+index e72f9bff..5ba7e0e2 100644
+--- a/docs/configuration.rst
++++ b/docs/configuration.rst
+@@ -387,8 +387,8 @@ Default
+         ``[Danbooru]``, ``[E621]``, ``[foolfuuka]:search``, ``itaku``,
+         ``koharu``,
+         ``newgrounds``, ``[philomena]``, ``pixiv:novel``, ``plurk``,
+-        ``poipiku`` , ``pornpics``, ``scrolller``, ``soundgasm``,
+-        ``urlgalleries``, ``vk``, ``zerochan``
++        ``poipiku`` , ``pornpics``, ``soundgasm``, ``urlgalleries``,
++        ``vk``, ``zerochan``
+     * ``"1.0-2.0"``
+         ``flickr``, ``weibo``, ``[wikimedia]``
+     * ``"2.0-4.0"``
+@@ -443,7 +443,6 @@ Description
+     * ``nijie`` (R)
+     * ``pillowfort``
+     * ``sankaku``
+-    * ``scrolller``
+     * ``seiga``
+     * ``subscribestar``
+     * ``tapas``
+@@ -1489,16 +1488,6 @@ Description
+     (See `depth` parameter of `app.bsky.feed.getPostThread <https://www.docs.bsky.app/docs/api/app-bsky-feed-get-post-thread>`__)
+ 
+ 
+-extractor.bluesky.quoted
+-------------------------
+-Type
+-    ``bool``
+-Default
+-    ``false``
+-Description
+-    Fetch media from quoted posts.
+-
+-
+ extractor.bluesky.reposts
+ -------------------------
+ Type
+@@ -1656,23 +1645,6 @@ Description
+     It is possible to use ``"all"`` instead of listing all values separately.
+ 
+ 
+-extractor.civitai.metadata
+---------------------------
+-Type
+-    * ``bool``
+-    * ``string``
+-    * ``list`` of ``strings``
+-Default
+-    ``false``
+-Example
+-    * ``"generation"``
+-    * ``["generation"]``
+-Description
+-    Extract additional ``generation`` metadata.
+-
+-    Note: This requires 1 additional HTTP request per image.
+-
+-
+ extractor.civitai.nsfw
+ ----------------------
+ Type
+@@ -1805,7 +1777,7 @@ Type
+ Default
+     ``false``
+ Example
+-    * ``"replacements,comments,ai_tags"``
++    * ``replacements,comments,ai_tags``
+     * ``["replacements", "comments", "ai_tags"]``
+ Description
+     Extract additional metadata
+@@ -3428,16 +3400,6 @@ Description
+     Include pins from board sections.
+ 
+ 
+-extractor.pinterest.stories
+----------------------------
+-Type
+-    ``bool``
+-Default
+-    ``true``
+-Description
+-    Extract files from story pins.
+-
+-
+ extractor.pinterest.videos
+ --------------------------
+ Type
+@@ -3547,17 +3509,6 @@ Description
+     Note: This requires 1 additional API request per bookmarked post.
+ 
+ 
+-extractor.pixiv.captions
+-------------------------
+-Type
+-    ``bool``
+-Default
+-    ``false``
+-Description
+-    For works with seemingly empty ``caption`` metadata,
+-    try to grab the actual ``caption`` value using the AJAX API.
+-
+-
+ extractor.pixiv.comments
+ ------------------------
+ Type
+@@ -3729,16 +3680,6 @@ Description
+     Note: This requires 1 additional API call for every 100 extra comments.
+ 
+ 
+-extractor.reddit.embeds
+------------------------
+-Type
+-    ``bool``
+-Default
+-    ``true``
+-Description
+-    Download embedded comments media.
+-
+-
+ extractor.reddit.date-min & .date-max
+ -------------------------------------
+ Type
+@@ -4506,14 +4447,7 @@ Description
+     `fallback <extractor.*.fallback_>`_ URLs.
+ 
+     Known available sizes are
+-
+-    * ``orig``
+-    * ``large``
+-    * ``medium``
+-    * ``small``
+-    * ``4096x4096``
+-    * ``900x900``
+-    * ``360x360``
++    ``4096x4096``, ``orig``, ``large``, ``medium``, and ``small``.
+ 
+ 
+ extractor.twitter.logout
+@@ -4764,16 +4698,6 @@ Description
+     or `cookies <extractor.*.cookies_>`__
+ 
+ 
+-extractor.vk.offset
+--------------------
+-Type
+-    ``integer``
+-Default
+-    ``0``
+-Description
+-    Custom ``offset`` starting value when paginating over image results.
+-
+-
+ extractor.vsco.include
+ ----------------------
+ Type
+@@ -6175,8 +6099,6 @@ Description
+         After a file got moved to its target location
+     ``skip``
+         When skipping a file download
+-    ``error``
+-        After a file download failed
+     ``post``
+         When starting to download all files of a `post`,
+         e.g. a Tweet on Twitter or a post on Patreon.
+diff --git a/docs/options.md b/docs/options.md
+index ffbe1d1f..358dd6c4 100644
+--- a/docs/options.md
++++ b/docs/options.md
+@@ -48,11 +48,6 @@
+     -K, --list-keywords         Print a list of available keywords and example
+                                 values for the given URLs
+     -e, --error-file FILE       Add input URLs which returned an error to FILE
+-    -N, --print [EVENT:]FORMAT  Write FORMAT during EVENT (default 'prepare') to
+-                                standard output. Examples: 'id' or
+-                                'post:{md5[:8]}'
+-    --print-to-file [EVENT:]FORMAT FILE
+-                                Append FORMAT during EVENT to FILE
+     --list-modules              Print a list of available extractor modules
+     --list-extractors CATEGORIES
+                                 Print a list of extractor classes with
+@@ -158,7 +153,7 @@
+                                 current filename format to FORMAT
+     --ugoira FMT                Convert Pixiv Ugoira to FMT using FFmpeg.
+                                 Supported formats are 'webm', 'mp4', 'gif',
+-                                'vp8', 'vp9', 'vp9-lossless', 'copy', 'zip'.
++                                'vp8', 'vp9', 'vp9-lossless', 'copy'.
+     --exec CMD                  Execute CMD for each downloaded file. Supported
+                                 replacement fields are {} or {_path},
+                                 {_directory}, {_filename}. Example: --exec
+diff --git a/docs/supportedsites.md b/docs/supportedsites.md
+index 4f9e1a1f..c4f56094 100644
+--- a/docs/supportedsites.md
++++ b/docs/supportedsites.md
+@@ -136,7 +136,7 @@ Consider all listed sites to potentially be NSFW.
+ <tr>
+     <td>Bluesky</td>
+     <td>https://bsky.app/</td>
+-    <td>Avatars, Backgrounds, Feeds, Followed Users, Hashtags, Likes, Lists, Media Files, Posts, Replies, Search Results, User Profiles</td>
++    <td>Avatars, Backgrounds, Feeds, Followed Users, Likes, Lists, Media Files, Posts, Replies, Search Results, User Profiles</td>
+     <td>Supported</td>
+ </tr>
+ <tr>
+@@ -166,7 +166,7 @@ Consider all listed sites to potentially be NSFW.
+ <tr>
+     <td>Civitai</td>
+     <td>https://www.civitai.com/</td>
+-    <td>individual Images, Image Listings, Models, Model Listings, Posts, Search Results, Tag Searches, User Profiles, User Images, User Models, User Posts</td>
++    <td>individual Images, Models, Posts, Search Results, Tag Searches (Images), Tag Searches (Models), User Profiles, User Images, User Models, User Posts</td>
+     <td></td>
+ </tr>
+ <tr>
+@@ -556,7 +556,7 @@ Consider all listed sites to potentially be NSFW.
+ <tr>
+     <td>MangaDex</td>
+     <td>https://mangadex.org/</td>
+-    <td>Authors, Chapters, Followed Feed, Lists, Manga</td>
++    <td>Chapters, Followed Feed, Lists, Manga</td>
+     <td>Supported</td>
+ </tr>
+ <tr>
+@@ -757,6 +757,12 @@ Consider all listed sites to potentially be NSFW.
+     <td>Galleries, individual Images</td>
+     <td></td>
+ </tr>
++<tr>
++    <td>R34 Vault</td>
++    <td>https://rule34vault.com/</td>
++    <td>Playlists, Posts, Tag Searches</td>
++    <td></td>
++</tr>
+ <tr>
+     <td>Read Comic Online</td>
+     <td>https://readcomiconline.li/</td>
+@@ -799,12 +805,6 @@ Consider all listed sites to potentially be NSFW.
+     <td>Articles, Tag Searches</td>
+     <td></td>
+ </tr>
+-<tr>
+-    <td>Scrolller</td>
+-    <td>https://scrolller.com/</td>
+-    <td>Followed Subreddits, Posts, Subreddits</td>
+-    <td>Supported</td>
+-</tr>
+ <tr>
+     <td>Sen Manga</td>
+     <td>https://raw.senmanga.com/</td>
+diff --git a/gallery_dl/__init__.py b/gallery_dl/__init__.py
+index 62e96ae7..7a9e0bee 100644
+--- a/gallery_dl/__init__.py
++++ b/gallery_dl/__init__.py
+@@ -63,7 +63,7 @@ def main():
+             browser, _, profile = args.cookies_from_browser.partition(":")
+             browser, _, keyring = browser.partition("+")
+             browser, _, domain = browser.partition("/")
+-            if profile and profile[0] == ":":
++            if profile.startswith(":"):
+                 container = profile[1:]
+                 profile = None
+             else:
+diff --git a/gallery_dl/config.py b/gallery_dl/config.py
+index 855fb4f7..0a187c14 100644
+--- a/gallery_dl/config.py
++++ b/gallery_dl/config.py
+@@ -315,7 +315,7 @@ class apply():
+             self.original.append((path, key, get(path, key, util.SENTINEL)))
+             set(path, key, value)
+ 
+-    def __exit__(self, exc_type, exc_value, traceback):
++    def __exit__(self, etype, value, traceback):
+         for path, key, value in self.original:
+             if value is util.SENTINEL:
+                 unset(path, key)
+diff --git a/gallery_dl/cookies.py b/gallery_dl/cookies.py
+index cec2ea06..0ffd29a9 100644
+--- a/gallery_dl/cookies.py
++++ b/gallery_dl/cookies.py
+@@ -31,63 +31,59 @@ SUPPORTED_BROWSERS = SUPPORTED_BROWSERS_CHROMIUM | {"firefox", "safari"}
+ logger = logging.getLogger("cookies")
+ 
+ 
+-def load_cookies(browser_specification):
++def load_cookies(cookiejar, browser_specification):
+     browser_name, profile, keyring, container, domain = \
+         _parse_browser_specification(*browser_specification)
+     if browser_name == "firefox":
+-        return load_cookies_firefox(profile, container, domain)
++        load_cookies_firefox(cookiejar, profile, container, domain)
+     elif browser_name == "safari":
+-        return load_cookies_safari(profile, domain)
++        load_cookies_safari(cookiejar, profile, domain)
+     elif browser_name in SUPPORTED_BROWSERS_CHROMIUM:
+-        return load_cookies_chromium(browser_name, profile, keyring, domain)
++        load_cookies_chrome(cookiejar, browser_name, profile, keyring, domain)
+     else:
+         raise ValueError("unknown browser '{}'".format(browser_name))
+ 
+ 
+-def load_cookies_firefox(profile=None, container=None, domain=None):
++def load_cookies_firefox(cookiejar, profile=None, container=None, domain=None):
+     path, container_id = _firefox_cookies_database(profile, container)
++    with DatabaseConnection(path) as db:
+ 
+-    sql = ("SELECT name, value, host, path, isSecure, expiry "
+-           "FROM moz_cookies")
+-    conditions = []
+-    parameters = []
+-
+-    if container_id is False:
+-        conditions.append("NOT INSTR(originAttributes,'userContextId=')")
+-    elif container_id:
+-        uid = "%userContextId={}".format(container_id)
+-        conditions.append("originAttributes LIKE ? OR originAttributes LIKE ?")
+-        parameters += (uid, uid + "&%")
+-
+-    if domain:
+-        if domain[0] == ".":
+-            conditions.append("host == ? OR host LIKE ?")
+-            parameters += (domain[1:], "%" + domain)
+-        else:
+-            conditions.append("host == ? OR host == ?")
+-            parameters += (domain, "." + domain)
++        sql = ("SELECT name, value, host, path, isSecure, expiry "
++               "FROM moz_cookies")
++        conditions = []
++        parameters = []
++
++        if container_id is False:
++            conditions.append("NOT INSTR(originAttributes,'userContextId=')")
++        elif container_id:
++            conditions.append(
++                "originAttributes LIKE ? OR originAttributes LIKE ?")
++            uid = "%userContextId={}".format(container_id)
++            parameters += (uid, uid + "&%")
++
++        if domain:
++            if domain[0] == ".":
++                conditions.append("host == ? OR host LIKE ?")
++                parameters += (domain[1:], "%" + domain)
++            else:
++                conditions.append("host == ? OR host == ?")
++                parameters += (domain, "." + domain)
+ 
+-    if conditions:
+-        sql = "{} WHERE ( {} )".format(sql, " ) AND ( ".join(conditions))
++        if conditions:
++            sql = "{} WHERE ( {} )".format(sql, " ) AND ( ".join(conditions))
+ 
+-    with DatabaseConnection(path) as db:
+-        cookies = [
+-            Cookie(
++        set_cookie = cookiejar.set_cookie
++        for name, value, domain, path, secure, expires in db.execute(
++                sql, parameters):
++            set_cookie(Cookie(
+                 0, name, value, None, False,
+-                domain, True if domain else False,
+-                domain[0] == "." if domain else False,
+-                path, True if path else False, secure, expires,
+-                False, None, None, {},
+-            )
+-            for name, value, domain, path, secure, expires in db.execute(
+-                sql, parameters)
+-        ]
+-
+-    _log_info("Extracted %s cookies from Firefox", len(cookies))
+-    return cookies
++                domain, bool(domain), domain.startswith("."),
++                path, bool(path), secure, expires, False, None, None, {},
++            ))
++        _log_info("Extracted %s cookies from Firefox", len(cookiejar))
+ 
+ 
+-def load_cookies_safari(profile=None, domain=None):
++def load_cookies_safari(cookiejar, profile=None, domain=None):
+     """Ref.: https://github.com/libyal/dtformats/blob
+              /main/documentation/Safari%20Cookies.asciidoc
+     - This data appears to be out of date
+@@ -99,33 +95,31 @@ def load_cookies_safari(profile=None, domain=None):
+         data = fp.read()
+     page_sizes, body_start = _safari_parse_cookies_header(data)
+     p = DataParser(data[body_start:])
+-
+-    cookies = []
+     for page_size in page_sizes:
+-        _safari_parse_cookies_page(p.read_bytes(page_size), cookies)
+-    _log_info("Extracted %s cookies from Safari", len(cookies))
+-    return cookies
++        _safari_parse_cookies_page(p.read_bytes(page_size), cookiejar)
+ 
+ 
+-def load_cookies_chromium(browser_name, profile=None,
+-                          keyring=None, domain=None):
+-    config = _chromium_browser_settings(browser_name)
+-    path = _chromium_cookies_database(profile, config)
++def load_cookies_chrome(cookiejar, browser_name, profile=None,
++                        keyring=None, domain=None):
++    config = _get_chromium_based_browser_settings(browser_name)
++    path = _chrome_cookies_database(profile, config)
+     _log_debug("Extracting cookies from %s", path)
+ 
+-    if domain:
+-        if domain[0] == ".":
+-            condition = " WHERE host_key == ? OR host_key LIKE ?"
+-            parameters = (domain[1:], "%" + domain)
+-        else:
+-            condition = " WHERE host_key == ? OR host_key == ?"
+-            parameters = (domain, "." + domain)
+-    else:
+-        condition = ""
+-        parameters = ()
+-
+     with DatabaseConnection(path) as db:
+         db.text_factory = bytes
++        decryptor = get_cookie_decryptor(
++            config["directory"], config["keyring"], keyring)
++
++        if domain:
++            if domain[0] == ".":
++                condition = " WHERE host_key == ? OR host_key LIKE ?"
++                parameters = (domain[1:], "%" + domain)
++            else:
++                condition = " WHERE host_key == ? OR host_key == ?"
++                parameters = (domain, "." + domain)
++        else:
++            condition = ""
++            parameters = ()
+ 
+         try:
+             rows = db.execute(
+@@ -136,12 +130,10 @@ def load_cookies_chromium(browser_name, profile=None,
+                 "SELECT host_key, name, value, encrypted_value, path, "
+                 "expires_utc, secure FROM cookies" + condition, parameters)
+ 
++        set_cookie = cookiejar.set_cookie
+         failed_cookies = 0
+         unencrypted_cookies = 0
+-        decryptor = _chromium_cookie_decryptor(
+-            config["directory"], config["keyring"], keyring)
+ 
+-        cookies = []
+         for domain, name, value, enc_value, path, expires, secure in rows:
+ 
+             if not value and enc_value:  # encrypted
+@@ -153,22 +145,15 @@ def load_cookies_chromium(browser_name, profile=None,
+                 value = value.decode()
+                 unencrypted_cookies += 1
+ 
+-            if expires:
+-                # https://stackoverflow.com/a/43520042
+-                expires = int(expires) // 1000000 - 11644473600
+-            else:
+-                expires = None
+-
+             domain = domain.decode()
+             path = path.decode()
+             name = name.decode()
+ 
+-            cookies.append(Cookie(
++            set_cookie(Cookie(
+                 0, name, value, None, False,
+-                domain, True if domain else False,
+-                domain[0] == "." if domain else False,
+-                path, True if path else False, secure, expires,
+-                False, None, None, {},
++                domain, bool(domain), domain.startswith("."),
++                path, bool(path), secure, expires or None, False,
++                None, None, {},
+             ))
+ 
+     if failed_cookies > 0:
+@@ -177,11 +162,10 @@ def load_cookies_chromium(browser_name, profile=None,
+         failed_message = ""
+ 
+     _log_info("Extracted %s cookies from %s%s",
+-              len(cookies), browser_name.capitalize(), failed_message)
++              len(cookiejar), browser_name.capitalize(), failed_message)
+     counts = decryptor.cookie_counts
+     counts["unencrypted"] = unencrypted_cookies
+-    _log_debug("version breakdown: %s", counts)
+-    return cookies
++    _log_debug("Cookie version breakdown: %s", counts)
+ 
+ 
+ # --------------------------------------------------------------------
+@@ -269,7 +253,7 @@ def _safari_parse_cookies_header(data):
+     return page_sizes, p.cursor
+ 
+ 
+-def _safari_parse_cookies_page(data, cookies, domain=None):
++def _safari_parse_cookies_page(data, cookiejar, domain=None):
+     p = DataParser(data)
+     p.expect_bytes(b"\x00\x00\x01\x00", "page signature")
+     number_of_cookies = p.read_uint()
+@@ -283,17 +267,17 @@ def _safari_parse_cookies_page(data, cookies, domain=None):
+     for i, record_offset in enumerate(record_offsets):
+         p.skip_to(record_offset, "space between records")
+         record_length = _safari_parse_cookies_record(
+-            data[record_offset:], cookies, domain)
++            data[record_offset:], cookiejar, domain)
+         p.read_bytes(record_length)
+     p.skip_to_end("space in between pages")
+ 
+ 
+-def _safari_parse_cookies_record(data, cookies, host=None):
++def _safari_parse_cookies_record(data, cookiejar, host=None):
+     p = DataParser(data)
+     record_size = p.read_uint()
+     p.skip(4, "unknown record field 1")
+     flags = p.read_uint()
+-    is_secure = True if (flags & 0x0001) else False
++    is_secure = bool(flags & 0x0001)
+     p.skip(4, "unknown record field 2")
+     domain_offset = p.read_uint()
+     name_offset = p.read_uint()
+@@ -329,21 +313,20 @@ def _safari_parse_cookies_record(data, cookies, host=None):
+ 
+     p.skip_to(record_size, "space at the end of the record")
+ 
+-    cookies.append(Cookie(
++    cookiejar.set_cookie(Cookie(
+         0, name, value, None, False,
+-        domain, True if domain else False,
+-        domain[0] == "." if domain else False,
+-        path, True if path else False, is_secure, expiration_date,
+-        False, None, None, {},
++        domain, bool(domain), domain.startswith("."),
++        path, bool(path), is_secure, expiration_date, False,
++        None, None, {},
+     ))
+ 
+     return record_size
+ 
+ 
+ # --------------------------------------------------------------------
+-# chromium
++# chrome
+ 
+-def _chromium_cookies_database(profile, config):
++def _chrome_cookies_database(profile, config):
+     if profile is None:
+         search_root = config["directory"]
+     elif _is_path(profile):
+@@ -363,7 +346,7 @@ def _chromium_cookies_database(profile, config):
+     return path
+ 
+ 
+-def _chromium_browser_settings(browser_name):
++def _get_chromium_based_browser_settings(browser_name):
+     # https://chromium.googlesource.com/chromium
+     # /src/+/HEAD/docs/user_data_dir.md
+     join = os.path.join
+@@ -431,17 +414,7 @@ def _chromium_browser_settings(browser_name):
+     }
+ 
+ 
+-def _chromium_cookie_decryptor(
+-        browser_root, browser_keyring_name, keyring=None):
+-    if sys.platform in ("win32", "cygwin"):
+-        return WindowsChromiumCookieDecryptor(browser_root)
+-    elif sys.platform == "darwin":
+-        return MacChromiumCookieDecryptor(browser_keyring_name)
+-    else:
+-        return LinuxChromiumCookieDecryptor(browser_keyring_name, keyring)
+-
+-
+-class ChromiumCookieDecryptor:
++class ChromeCookieDecryptor:
+     """
+     Overview:
+ 
+@@ -479,7 +452,16 @@ class ChromiumCookieDecryptor:
+         raise NotImplementedError("Must be implemented by sub classes")
+ 
+ 
+-class LinuxChromiumCookieDecryptor(ChromiumCookieDecryptor):
++def get_cookie_decryptor(browser_root, browser_keyring_name, keyring=None):
++    if sys.platform in ("win32", "cygwin"):
++        return WindowsChromeCookieDecryptor(browser_root)
++    elif sys.platform == "darwin":
++        return MacChromeCookieDecryptor(browser_keyring_name)
++    else:
++        return LinuxChromeCookieDecryptor(browser_keyring_name, keyring)
++
++
++class LinuxChromeCookieDecryptor(ChromeCookieDecryptor):
+     def __init__(self, browser_keyring_name, keyring=None):
+         self._v10_key = self.derive_key(b"peanuts")
+         password = _get_linux_keyring_password(browser_keyring_name, keyring)
+@@ -518,7 +500,7 @@ class LinuxChromiumCookieDecryptor(ChromiumCookieDecryptor):
+             return None
+ 
+ 
+-class MacChromiumCookieDecryptor(ChromiumCookieDecryptor):
++class MacChromeCookieDecryptor(ChromeCookieDecryptor):
+     def __init__(self, browser_keyring_name):
+         password = _get_mac_keyring_password(browser_keyring_name)
+         self._v10_key = None if password is None else self.derive_key(password)
+@@ -557,7 +539,7 @@ class MacChromiumCookieDecryptor(ChromiumCookieDecryptor):
+             return encrypted_value
+ 
+ 
+-class WindowsChromiumCookieDecryptor(ChromiumCookieDecryptor):
++class WindowsChromeCookieDecryptor(ChromeCookieDecryptor):
+     def __init__(self, browser_root):
+         self._v10_key = _get_windows_v10_key(browser_root)
+         self._cookie_counts = {"v10": 0, "other": 0}
+@@ -882,7 +864,7 @@ class DatabaseConnection():
+                 self.directory.cleanup()
+             raise
+ 
+-    def __exit__(self, exc_type, exc_value, traceback):
++    def __exit__(self, exc, value, tb):
+         self.database.close()
+         if self.directory:
+             self.directory.cleanup()
+diff --git a/gallery_dl/downloader/ytdl.py b/gallery_dl/downloader/ytdl.py
+index 26f328dd..950a72f6 100644
+--- a/gallery_dl/downloader/ytdl.py
++++ b/gallery_dl/downloader/ytdl.py
+@@ -62,18 +62,10 @@ class YoutubeDLDownloader(DownloaderBase):
+ 
+         info_dict = kwdict.pop("_ytdl_info_dict", None)
+         if not info_dict:
+-            url = url[5:]
+             try:
+-                manifest = kwdict.pop("_ytdl_manifest", None)
+-                if manifest:
+-                    info_dict = self._extract_manifest(
+-                        ytdl_instance, url, manifest)
+-                else:
+-                    info_dict = self._extract_info(ytdl_instance, url)
++                info_dict = ytdl_instance.extract_info(url[5:], download=False)
+             except Exception as exc:
+                 self.log.debug("", exc_info=exc)
+-                self.log.warning("%s: %s", exc.__class__.__name__, exc)
+-
+             if not info_dict:
+                 return False
+ 
+@@ -142,42 +134,6 @@ class YoutubeDLDownloader(DownloaderBase):
+             ytdl_instance.process_info(entry)
+         return True
+ 
+-    def _extract_info(self, ytdl, url):
+-        return ytdl.extract_info(url, download=False)
+-
+-    def _extract_manifest(self, ytdl, url, manifest):
+-        extr = ytdl.get_info_extractor("Generic")
+-        video_id = extr._generic_id(url)
+-
+-        if manifest == "hls":
+-            try:
+-                formats, subtitles = extr._extract_m3u8_formats_and_subtitles(
+-                    url, video_id, "mp4")
+-            except AttributeError:
+-                formats = extr._extract_m3u8_formats(url, video_id, "mp4")
+-                subtitles = None
+-
+-        elif manifest == "dash":
+-            try:
+-                formats, subtitles = extr._extract_mpd_formats_and_subtitles(
+-                    url, video_id)
+-            except AttributeError:
+-                formats = extr._extract_mpd_formats(url, video_id)
+-                subtitles = None
+-
+-        else:
+-            self.log.error("Unsupported manifest type '%s'", manifest)
+-            return None
+-
+-        info_dict = {
+-            "id"       : video_id,
+-            "title"    : video_id,
+-            "formats"  : formats,
+-            "subtitles": subtitles,
+-        }
+-        #  extr._extra_manifest_info(info_dict, url)
+-        return ytdl.process_ie_result(info_dict, download=False)
+-
+     def _progress_hook(self, info):
+         if info["status"] == "downloading" and \
+                 info["elapsed"] >= self.progress:
+diff --git a/gallery_dl/exception.py b/gallery_dl/exception.py
+index 6b2ce3a8..08dcfdce 100644
+--- a/gallery_dl/exception.py
++++ b/gallery_dl/exception.py
+@@ -54,16 +54,10 @@ class HttpError(ExtractionError):
+     default = "HTTP request failed"
+     code = 4
+ 
+-    def __init__(self, message="", response=None):
+-        self.response = response
+-        if response is None:
+-            self.status = 0
+-        else:
+-            self.status = response.status_code
+-            if not message:
+-                message = "'{} {}' for '{}'".format(
+-                    response.status_code, response.reason, response.url)
++    def __init__(self, message, response=None):
+         ExtractionError.__init__(self, message)
++        self.response = response
++        self.status = 0 if response is None else response.status_code
+ 
+ 
+ class NotFoundError(ExtractionError):
+diff --git a/gallery_dl/extractor/8chan.py b/gallery_dl/extractor/8chan.py
+index 3e30ddc4..f81d2a1f 100644
+--- a/gallery_dl/extractor/8chan.py
++++ b/gallery_dl/extractor/8chan.py
+@@ -26,19 +26,13 @@ class _8chanExtractor(Extractor):
+         self.root = "https://8chan." + match.group(1)
+         Extractor.__init__(self, match)
+ 
+-    @memcache()
+-    def cookies_tos_name(self):
+-        url = self.root + "/.static/pages/confirmed.html"
+-        headers = {"Referer": self.root + "/.static/pages/disclaimer.html"}
+-        response = self.request(url, headers=headers, allow_redirects=False)
+-
+-        for cookie in response.cookies:
+-            if cookie.name.lower().startswith("tos"):
+-                self.log.debug("TOS cookie name: %s", cookie.name)
+-                return cookie.name
+-
+-        self.log.error("Unable to determin TOS cookie name")
+-        return "TOS20241009"
++    def _init(self):
++        now = util.datetime_utcnow()
++        domain = self.root.rpartition("/")[2]
++        self.cookies.set(
++            now.strftime("TOS%Y%m%d"), "1", domain=domain)
++        self.cookies.set(
++            (now - timedelta(1)).strftime("TOS%Y%m%d"), "1", domain=domain)
+ 
+     @memcache()
+     def cookies_prepare(self):
+@@ -70,15 +64,16 @@ class _8chanThreadExtractor(_8chanExtractor):
+                      "{threadId} {subject[:50]}")
+     filename_fmt = "{postId}{num:?-//} {filename[:200]}.{extension}"
+     archive_fmt = "{boardUri}_{postId}_{num}"
+-    pattern = BASE_PATTERN + r"/([^/?#]+)/(?:res|last)/(\d+)"
++    pattern = BASE_PATTERN + r"/([^/?#]+)/res/(\d+)"
+     example = "https://8chan.moe/a/res/12345.html"
+ 
+-    def items(self):
+-        _, board, thread = self.groups
+-        self.cookies.set(self.cookies_tos_name(), "1", domain=self.root[8:])
++    def __init__(self, match):
++        _8chanExtractor.__init__(self, match)
++        _, self.board, self.thread = match.groups()
+ 
++    def items(self):
+         # fetch thread data
+-        url = "{}/{}/res/{}.".format(self.root, board, thread)
++        url = "{}/{}/res/{}.".format(self.root, self.board, self.thread)
+         self.session.headers["Referer"] = url + "html"
+         thread = self.request(url + "json").json()
+         thread["postId"] = thread["threadId"]
+@@ -111,24 +106,25 @@ class _8chanBoardExtractor(_8chanExtractor):
+     pattern = BASE_PATTERN + r"/([^/?#]+)/(?:(\d+)\.html)?$"
+     example = "https://8chan.moe/a/"
+ 
+-    def items(self):
+-        _, board, pnum = self.groups
+-        self.cookies.set(self.cookies_tos_name(), "1", domain=self.root[8:])
++    def __init__(self, match):
++        _8chanExtractor.__init__(self, match)
++        _, self.board, self.page = match.groups()
+ 
+-        pnum = text.parse_int(pnum, 1)
+-        url = "{}/{}/{}.json".format(self.root, board, pnum)
+-        data = self.request(url).json()
+-        threads = data["threads"]
++    def items(self):
++        page = text.parse_int(self.page, 1)
++        url = "{}/{}/{}.json".format(self.root, self.board, page)
++        board = self.request(url).json()
++        threads = board["threads"]
+ 
+         while True:
+             for thread in threads:
+                 thread["_extractor"] = _8chanThreadExtractor
+                 url = "{}/{}/res/{}.html".format(
+-                    self.root, board, thread["threadId"])
++                    self.root, self.board, thread["threadId"])
+                 yield Message.Queue, url, thread
+ 
+-            pnum += 1
+-            if pnum > data["pageCount"]:
++            page += 1
++            if page > board["pageCount"]:
+                 return
+-            url = "{}/{}/{}.json".format(self.root, board, pnum)
++            url = "{}/{}/{}.json".format(self.root, self.board, page)
+             threads = self.request(url).json()["threads"]
+diff --git a/gallery_dl/extractor/__init__.py b/gallery_dl/extractor/__init__.py
+index 4e9fa506..99427d87 100644
+--- a/gallery_dl/extractor/__init__.py
++++ b/gallery_dl/extractor/__init__.py
+@@ -139,9 +139,9 @@ modules = [
+     "reddit",
+     "redgifs",
+     "rule34us",
++    "rule34vault",
+     "sankaku",
+     "sankakucomplex",
+-    "scrolller",
+     "seiga",
+     "senmanga",
+     "sexcom",
+diff --git a/gallery_dl/extractor/behance.py b/gallery_dl/extractor/behance.py
+index 14598b7a..72f91954 100644
+--- a/gallery_dl/extractor/behance.py
++++ b/gallery_dl/extractor/behance.py
+@@ -171,7 +171,6 @@ class BehanceGalleryExtractor(BehanceExtractor):
+                     url = text.extr(page, '<source src="', '"')
+                     if text.ext_from_url(url) == "m3u8":
+                         url = "ytdl:" + url
+-                        module["_ytdl_manifest"] = "hls"
+                         module["extension"] = "mp4"
+                     append((url, module))
+                     continue
+diff --git a/gallery_dl/extractor/bluesky.py b/gallery_dl/extractor/bluesky.py
+index de5d0c6f..39c56359 100644
+--- a/gallery_dl/extractor/bluesky.py
++++ b/gallery_dl/extractor/bluesky.py
+@@ -42,76 +42,62 @@ class BlueskyExtractor(Extractor):
+         self._user = self._user_did = None
+         self.instance = self.root.partition("://")[2]
+         self.videos = self.config("videos", True)
+-        self.quoted = self.config("quoted", False)
+ 
+     def items(self):
+         for post in self.posts():
+             if "post" in post:
+                 post = post["post"]
++
++            pid = post["uri"].rpartition("/")[2]
+             if self._user_did and post["author"]["did"] != self._user_did:
+-                self.log.debug("Skipping %s (repost)", self._pid(post))
++                self.log.debug("Skipping %s (repost)", pid)
++                continue
++
++            post.update(post["record"])
++            del post["record"]
++
++            if self._metadata_facets:
++                if "facets" in post:
++                    post["hashtags"] = tags = []
++                    post["mentions"] = dids = []
++                    post["uris"] = uris = []
++                    for facet in post["facets"]:
++                        features = facet["features"][0]
++                        if "tag" in features:
++                            tags.append(features["tag"])
++                        elif "did" in features:
++                            dids.append(features["did"])
++                        elif "uri" in features:
++                            uris.append(features["uri"])
++                else:
++                    post["hashtags"] = post["mentions"] = post["uris"] = ()
++
++            if self._metadata_user:
++                post["user"] = self._user or post["author"]
++
++            files = self._extract_files(post)
++            post["instance"] = self.instance
++            post["post_id"] = pid
++            post["count"] = len(files)
++            post["date"] = text.parse_datetime(
++                post["createdAt"][:19], "%Y-%m-%dT%H:%M:%S")
++
++            yield Message.Directory, post
++
++            if not files:
+                 continue
+-            embed = post.get("embed")
+-            post.update(post.pop("record"))
+-
+-            while True:
+-                self._prepare(post)
+-                files = self._extract_files(post)
+-
+-                yield Message.Directory, post
+-                if files:
+-                    base = ("https://bsky.social/xrpc/com.atproto.sync.getBlob"
+-                            "?did={}&cid=".format(post["author"]["did"]))
+-                    for post["num"], file in enumerate(files, 1):
+-                        post.update(file)
+-                        yield Message.Url, base + file["filename"], post
+-
+-                if not self.quoted or not embed or "record" not in embed:
+-                    break
+-
+-                quote = embed["record"]
+-                if "record" in quote:
+-                    quote = quote["record"]
+-                quote["quote_id"] = self._pid(post)
+-                quote["quote_by"] = post["author"]
+-                embed = quote.get("embed")
+-                quote.update(quote.pop("value"))
+-                post = quote
++
++            base = ("https://bsky.social/xrpc/com.atproto.sync.getBlob"
++                    "?did={}&cid=".format(post["author"]["did"]))
++            for post["num"], file in enumerate(files, 1):
++                post.update(file)
++                yield Message.Url, base + file["filename"], post
+ 
+     def posts(self):
+         return ()
+ 
+-    def _pid(self, post):
+-        return post["uri"].rpartition("/")[2]
+-
+-    def _prepare(self, post):
+-        if self._metadata_facets:
+-            if "facets" in post:
+-                post["hashtags"] = tags = []
+-                post["mentions"] = dids = []
+-                post["uris"] = uris = []
+-                for facet in post["facets"]:
+-                    features = facet["features"][0]
+-                    if "tag" in features:
+-                        tags.append(features["tag"])
+-                    elif "did" in features:
+-                        dids.append(features["did"])
+-                    elif "uri" in features:
+-                        uris.append(features["uri"])
+-            else:
+-                post["hashtags"] = post["mentions"] = post["uris"] = ()
+-
+-        if self._metadata_user:
+-            post["user"] = self._user or post["author"]
+-
+-        post["instance"] = self.instance
+-        post["post_id"] = self._pid(post)
+-        post["date"] = text.parse_datetime(
+-            post["createdAt"][:19], "%Y-%m-%dT%H:%M:%S")
+-
+     def _extract_files(self, post):
+         if "embed" not in post:
+-            post["count"] = 0
+             return ()
+ 
+         files = []
+@@ -125,7 +111,6 @@ class BlueskyExtractor(Extractor):
+         if "video" in media and self.videos:
+             files.append(self._extract_media(media, "video"))
+ 
+-        post["count"] = len(files)
+         return files
+ 
+     def _extract_media(self, media, key):
+@@ -317,15 +302,6 @@ class BlueskySearchExtractor(BlueskyExtractor):
+         return self.api.search_posts(self.user)
+ 
+ 
+-class BlueskyHashtagExtractor(BlueskyExtractor):
+-    subcategory = "hashtag"
+-    pattern = BASE_PATTERN + r"/hashtag/([^/?#]+)(?:/(top|latest))?"
+-    example = "https://bsky.app/hashtag/NAME"
+-
+-    def posts(self):
+-        return self.api.search_posts("#"+self.user, self.groups[1])
+-
+-
+ class BlueskyAPI():
+     """Interface for the Bluesky API
+ 
+@@ -421,12 +397,11 @@ class BlueskyAPI():
+         params = {"handle": handle}
+         return self._call(endpoint, params)["did"]
+ 
+-    def search_posts(self, query, sort=None):
++    def search_posts(self, query):
+         endpoint = "app.bsky.feed.searchPosts"
+         params = {
+             "q"    : query,
+             "limit": "100",
+-            "sort" : sort,
+         }
+         return self._pagination(endpoint, params, "posts")
+ 
+diff --git a/gallery_dl/extractor/bunkr.py b/gallery_dl/extractor/bunkr.py
+index 6c79d0a5..9022ffc3 100644
+--- a/gallery_dl/extractor/bunkr.py
++++ b/gallery_dl/extractor/bunkr.py
+@@ -8,10 +8,9 @@
+ 
+ """Extractors for https://bunkr.si/"""
+ 
+-from .common import Extractor
+ from .lolisafe import LolisafeAlbumExtractor
+-from .. import text, config, exception
+-import random
++from .. import text, config
++
+ 
+ if config.get(("extractor", "bunkr"), "tlds"):
+     BASE_PATTERN = (
+@@ -22,28 +21,11 @@ else:
+     BASE_PATTERN = (
+         r"(?:bunkr:(?:https?://)?([^/?#]+)|"
+         r"(?:https?://)?(?:app\.)?(bunkr+"
+-        r"\.(?:s[kiu]|[cf]i|p[hks]|ru|la|is|to|a[cx]"
++        r"\.(?:s[kiu]|[cf]i|pk|ru|la|is|to|a[cx]"
+         r"|black|cat|media|red|site|ws|org)))"
+     )
+ 
+-DOMAINS = [
+-    "bunkr.ac",
+-    "bunkr.ci",
+-    "bunkr.fi",
+-    "bunkr.ph",
+-    "bunkr.pk",
+-    "bunkr.ps",
+-    "bunkr.si",
+-    "bunkr.sk",
+-    "bunkr.ws",
+-    "bunkr.black",
+-    "bunkr.red",
+-    "bunkr.media",
+-    "bunkr.site",
+-]
+ LEGACY_DOMAINS = {
+-    "bunkr.ax",
+-    "bunkr.cat",
+     "bunkr.ru",
+     "bunkrr.ru",
+     "bunkr.su",
+@@ -52,7 +34,6 @@ LEGACY_DOMAINS = {
+     "bunkr.is",
+     "bunkr.to",
+ }
+-CF_DOMAINS = set()
+ 
+ 
+ class BunkrAlbumExtractor(LolisafeAlbumExtractor):
+@@ -68,96 +49,45 @@ class BunkrAlbumExtractor(LolisafeAlbumExtractor):
+         if domain not in LEGACY_DOMAINS:
+             self.root = "https://" + domain
+ 
+-    def request(self, url, **kwargs):
+-        kwargs["allow_redirects"] = False
+-
+-        while True:
+-            try:
+-                response = Extractor.request(self, url, **kwargs)
+-                if response.status_code < 300:
+-                    return response
+-
+-                # redirect
+-                url = response.headers["Location"]
+-                root, path = self._split(url)
+-                if root not in CF_DOMAINS:
+-                    continue
+-                self.log.debug("Redirect to known CF challenge domain '%s'",
+-                               root)
+-
+-            except exception.HttpError as exc:
+-                if exc.status != 403:
+-                    raise
+-
+-                # CF challenge
+-                root, path = self._split(url)
+-                CF_DOMAINS.add(root)
+-                self.log.debug("Added '%s' to CF challenge domains", root)
+-
+-                try:
+-                    DOMAINS.remove(root.rpartition("/")[2])
+-                except ValueError:
+-                    pass
+-                else:
+-                    if not DOMAINS:
+-                        raise exception.StopExtraction(
+-                            "All Bunkr domains require solving a CF challenge")
+-
+-            # select alternative domain
+-            root = "https://" + random.choice(DOMAINS)
+-            self.log.debug("Trying '%s' as fallback", root)
+-            url = root + path
+-
+     def fetch_album(self, album_id):
+         # album metadata
+         page = self.request(self.root + "/a/" + self.album_id).text
+-        title, size = text.split_html(text.extr(
+-            page, "<h1", "</span>").partition(">")[2])
++        info = text.split_html(text.extr(
++            page, "<h1", "</div>").partition(">")[2])
++        count, _, size = info[1].split(None, 2)
+ 
+-        items = list(text.extract_iter(page, "<!-- item -->", "<!--  -->"))
+-        return self._extract_files(items), {
++        pos = page.index('class="grid-images')
++        urls = list(text.extract_iter(page, '<a href="', '"', pos))
++
++        return self._extract_files(urls), {
+             "album_id"   : self.album_id,
+-            "album_name" : title,
+-            "album_size" : text.extr(size, "(", ")"),
+-            "count"      : len(items),
++            "album_name" : text.unescape(info[0]),
++            "album_size" : size[1:-1],
++            "count"      : len(urls),
++            "_http_validate": self._validate,
+         }
+ 
+-    def _extract_files(self, items):
+-        for item in items:
++    def _extract_files(self, urls):
++        for url in urls:
+             try:
+-                url = text.extr(item, ' href="', '"')
+-                file = self._extract_file(text.unescape(url))
+-
+-                info = text.split_html(item)
+-                file["name"] = info[0]
+-                file["size"] = info[2]
+-                file["date"] = text.parse_datetime(
+-                    info[-1], "%H:%M:%S %d/%m/%Y")
+-
+-                yield file
+-            except exception.StopExtraction:
+-                raise
++                url = self._extract_file(text.unescape(url))
+             except Exception as exc:
+                 self.log.error("%s: %s", exc.__class__.__name__, exc)
+-                self.log.debug("", exc_info=exc)
+-
+-    def _extract_file(self, webpage_url):
+-        response = self.request(webpage_url)
+-        page = response.text
+-        file_url = (text.extr(page, '<source src="', '"') or
+-                    text.extr(page, '<img src="', '"'))
+-
+-        if not file_url:
+-            webpage_url = text.unescape(text.rextract(
+-                page, ' href="', '"', page.rindex("Download"))[0])
+-            response = self.request(webpage_url)
+-            file_url = text.rextract(response.text, ' href="', '"')[0]
+-
+-        return {
+-            "file"          : text.unescape(file_url),
+-            "_http_headers" : {"Referer": response.url},
+-            "_http_validate": self._validate,
+-        }
++                continue
++            yield {"file": text.unescape(url)}
++
++    def _extract_file(self, url):
++        page = self.request(url).text
++        url = (text.extr(page, '<source src="', '"') or
++               text.extr(page, '<img src="', '"'))
++
++        if not url:
++            url_download = text.rextract(
++                page, ' href="', '"', page.rindex("Download"))[0]
++            page = self.request(text.unescape(url_download)).text
++            url = text.unescape(text.rextract(page, ' href="', '"')[0])
++
++        return url
+ 
+     def _validate(self, response):
+         if response.history and response.url.endswith("/maintenance-vid.mp4"):
+@@ -165,10 +95,6 @@ class BunkrAlbumExtractor(LolisafeAlbumExtractor):
+             return False
+         return True
+ 
+-    def _split(self, url):
+-        pos = url.index("/", 8)
+-        return url[:pos], url[pos:]
+-
+ 
+ class BunkrMediaExtractor(BunkrAlbumExtractor):
+     """Extractor for bunkr.si media links"""
+@@ -179,15 +105,16 @@ class BunkrMediaExtractor(BunkrAlbumExtractor):
+ 
+     def fetch_album(self, album_id):
+         try:
+-            file = self._extract_file(self.root + album_id)
++            url = self._extract_file(self.root + self.album_id)
+         except Exception as exc:
+             self.log.error("%s: %s", exc.__class__.__name__, exc)
+             return (), {}
+ 
+-        return (file,), {
++        return ({"file": text.unescape(url)},), {
+             "album_id"   : "",
+             "album_name" : "",
+             "album_size" : -1,
+             "description": "",
+             "count"      : 1,
++            "_http_validate": self._validate,
+         }
+diff --git a/gallery_dl/extractor/civitai.py b/gallery_dl/extractor/civitai.py
+index 1e8cb424..725af3a5 100644
+--- a/gallery_dl/extractor/civitai.py
++++ b/gallery_dl/extractor/civitai.py
+@@ -9,7 +9,7 @@
+ """Extractors for https://www.civitai.com/"""
+ 
+ from .common import Extractor, Message
+-from .. import text, util, exception
++from .. import text, util
+ import itertools
+ import time
+ 
+@@ -23,7 +23,7 @@ class CivitaiExtractor(Extractor):
+     root = "https://civitai.com"
+     directory_fmt = ("{category}", "{username|user[username]}", "images")
+     filename_fmt = "{file[id]|id|filename}.{extension}"
+-    archive_fmt = "{file[uuid]|uuid}"
++    archive_fmt = "{file[hash]|hash}"
+     request_interval = (0.5, 1.5)
+ 
+     def _init(self):
+@@ -44,16 +44,6 @@ class CivitaiExtractor(Extractor):
+             self._image_quality = "original=true"
+             self._image_ext = "png"
+ 
+-        metadata = self.config("metadata")
+-        if metadata:
+-            if isinstance(metadata, str):
+-                metadata = metadata.split(",")
+-            elif not isinstance(metadata, (list, tuple)):
+-                metadata = ("generation",)
+-            self._meta_generation = ("generation" in metadata)
+-        else:
+-            self._meta_generation = False
+-
+     def items(self):
+         models = self.models()
+         if models:
+@@ -91,9 +81,6 @@ class CivitaiExtractor(Extractor):
+         if images:
+             for image in images:
+                 url = self._url(image)
+-                if self._meta_generation:
+-                    image["generation"] = self.api.image_generationdata(
+-                        image["id"])
+                 image["date"] = text.parse_datetime(
+                     image["createdAt"], "%Y-%m-%dT%H:%M:%S.%fZ")
+                 text.nameext_from_url(url, image)
+@@ -114,11 +101,9 @@ class CivitaiExtractor(Extractor):
+     def _url(self, image):
+         url = image["url"]
+         if "/" in url:
+-            parts = url.rsplit("/", 3)
+-            image["uuid"] = parts[1]
+-            parts[2] = self._image_quality
++            parts = url.rsplit("/", 2)
++            parts[1] = self._image_quality
+             return "/".join(parts)
+-        image["uuid"] = url
+ 
+         name = image.get("name")
+         if not name:
+@@ -140,8 +125,6 @@ class CivitaiExtractor(Extractor):
+                 data["extension"] = self._image_ext
+             if "id" not in file and data["filename"].isdecimal():
+                 file["id"] = text.parse_int(data["filename"])
+-            if self._meta_generation:
+-                file["generation"] = self.api.image_generationdata(file["id"])
+             yield data
+ 
+ 
+@@ -150,6 +133,8 @@ class CivitaiModelExtractor(CivitaiExtractor):
+     directory_fmt = ("{category}", "{user[username]}",
+                      "{model[id]}{model[name]:? //}",
+                      "{version[id]}{version[name]:? //}")
++    filename_fmt = "{file[id]}.{extension}"
++    archive_fmt = "{file[hash]}"
+     pattern = BASE_PATTERN + r"/models/(\d+)(?:/?\?modelVersionId=(\d+))?"
+     example = "https://civitai.com/models/12345/TITLE"
+ 
+@@ -210,25 +195,19 @@ class CivitaiModelExtractor(CivitaiExtractor):
+         )
+ 
+     def _extract_files_model(self, model, version, user):
+-        files = []
+-
+-        for num, file in enumerate(version["files"], 1):
+-            file["uuid"] = "model-{}-{}-{}".format(
+-                model["id"], version["id"], file["id"])
+-            files.append({
++        return [
++            {
+                 "num"      : num,
+                 "file"     : file,
+                 "filename" : file["name"],
+                 "extension": "bin",
+-                "url"      : file.get("downloadUrl") or
+-                             "{}/api/download/models/{}".format(
+-                                 self.root, version["id"]),
++                "url"      : file["downloadUrl"],
+                 "_http_headers" : {
+                     "Authorization": self.api.headers.get("Authorization")},
+                 "_http_validate": self._validate_file_model,
+-            })
+-
+-        return files
++            }
++            for num, file in enumerate(version["files"], 1)
++        ]
+ 
+     def _extract_files_image(self, model, version, user):
+         if "images" in version:
+@@ -284,14 +263,24 @@ class CivitaiPostExtractor(CivitaiExtractor):
+         return ({"id": int(self.groups[0])},)
+ 
+ 
+-class CivitaiTagExtractor(CivitaiExtractor):
+-    subcategory = "tag"
+-    pattern = BASE_PATTERN + r"/tag/([^/?&#]+)"
++class CivitaiTagModelsExtractor(CivitaiExtractor):
++    subcategory = "tag-models"
++    pattern = BASE_PATTERN + r"/(?:tag/|models\?tag=)([^/?&#]+)"
+     example = "https://civitai.com/tag/TAG"
+ 
+     def models(self):
+         tag = text.unquote(self.groups[0])
+-        return self.api.models_tag(tag)
++        return self.api.models({"tag": tag})
++
++
++class CivitaiTagImagesExtractor(CivitaiExtractor):
++    subcategory = "tag-images"
++    pattern = BASE_PATTERN + r"/images\?tags=([^&#]+)"
++    example = "https://civitai.com/images?tags=12345"
++
++    def images(self):
++        tag = text.unquote(self.groups[0])
++        return self.api.images({"tag": tag})
+ 
+ 
+ class CivitaiSearchExtractor(CivitaiExtractor):
+@@ -304,26 +293,6 @@ class CivitaiSearchExtractor(CivitaiExtractor):
+         return self.api.models(params)
+ 
+ 
+-class CivitaiModelsExtractor(CivitaiExtractor):
+-    subcategory = "models"
+-    pattern = BASE_PATTERN + r"/models(?:/?\?([^#]+))?(?:$|#)"
+-    example = "https://civitai.com/models"
+-
+-    def models(self):
+-        params = text.parse_query(self.groups[0])
+-        return self.api.models(params)
+-
+-
+-class CivitaiImagesExtractor(CivitaiExtractor):
+-    subcategory = "images"
+-    pattern = BASE_PATTERN + r"/images(?:/?\?([^#]+))?(?:$|#)"
+-    example = "https://civitai.com/images"
+-
+-    def images(self):
+-        params = text.parse_query(self.groups[0])
+-        return self.api.images(params)
+-
+-
+ class CivitaiUserExtractor(CivitaiExtractor):
+     subcategory = "user"
+     pattern = USER_PATTERN + r"/?(?:$|\?|#)"
+@@ -370,35 +339,11 @@ class CivitaiUserImagesExtractor(CivitaiExtractor):
+     pattern = USER_PATTERN + r"/images/?(?:\?([^#]+))?"
+     example = "https://civitai.com/user/USER/images"
+ 
+-    def __init__(self, match):
+-        self.params = text.parse_query_list(match.group(2))
+-        if self.params.get("section") == "reactions":
+-            self.subcategory = "reactions"
+-            self.images = self.images_reactions
+-        CivitaiExtractor.__init__(self, match)
+-
+     def images(self):
+-        params = self.params
++        params = text.parse_query(self.groups[1])
+         params["username"] = text.unquote(self.groups[0])
+         return self.api.images(params)
+ 
+-    def images_reactions(self):
+-        if "Authorization" not in self.api.headers and \
+-                not self.cookies.get(
+-                "__Secure-civitai-token", domain=".civitai.com"):
+-            raise exception.AuthorizationError("api-key or cookies required")
+-
+-        params = self.params
+-        params["authed"] = True
+-        params["useIndex"] = False
+-        if "reactions" in params:
+-            if isinstance(params["reactions"], str):
+-                params["reactions"] = (params["reactions"],)
+-        else:
+-            params["reactions"] = (
+-                "Like", "Dislike", "Heart", "Laugh", "Cry")
+-        return self.api.images(params)
+-
+ 
+ class CivitaiRestAPI():
+     """Interface for the Civitai Public REST API
+@@ -451,9 +396,6 @@ class CivitaiRestAPI():
+     def models(self, params):
+         return self._pagination("/v1/models", params)
+ 
+-    def models_tag(self, tag):
+-        return self.models({"tag": tag})
+-
+     def _call(self, endpoint, params=None):
+         if endpoint[0] == "/":
+             url = self.root + endpoint
+@@ -477,14 +419,14 @@ class CivitaiRestAPI():
+ 
+ 
+ class CivitaiTrpcAPI():
+-    """Interface for the Civitai tRPC API"""
++    """Interface for the Civitai TRPC API"""
+ 
+     def __init__(self, extractor):
+         self.extractor = extractor
+         self.root = extractor.root + "/api/trpc/"
+         self.headers = {
+             "content-type"    : "application/json",
+-            "x-client-version": "5.0.211",
++            "x-client-version": "5.0.146",
+             "x-client-date"   : "",
+             "x-client"        : "web",
+             "x-fingerprint"   : "undefined",
+@@ -506,11 +448,6 @@ class CivitaiTrpcAPI():
+         params = {"id": int(image_id)}
+         return (self._call(endpoint, params),)
+ 
+-    def image_generationdata(self, image_id):
+-        endpoint = "image.getGenerationData"
+-        params = {"id": int(image_id)}
+-        return self._call(endpoint, params)
+-
+     def images(self, params, defaults=True):
+         endpoint = "image.getInfinite"
+ 
+@@ -526,7 +463,6 @@ class CivitaiTrpcAPI():
+                 "include"      : ["cosmetics"],
+             })
+ 
+-        params = self._type_params(params)
+         return self._pagination(endpoint, params)
+ 
+     def images_gallery(self, model, version, user):
+@@ -580,9 +516,6 @@ class CivitaiTrpcAPI():
+ 
+         return self._pagination(endpoint, params)
+ 
+-    def models_tag(self, tag):
+-        return self.models({"tagname": tag})
+-
+     def post(self, post_id):
+         endpoint = "post.get"
+         params = {"id": int(post_id)}
+@@ -647,13 +580,3 @@ class CivitaiTrpcAPI():
+     def _merge_params(self, params_user, params_default):
+         params_default.update(params_user)
+         return params_default
+-
+-    def _type_params(self, params):
+-        for key, type in (
+-            ("tags"          , int),
+-            ("modelId"       , int),
+-            ("modelVersionId", int),
+-        ):
+-            if key in params:
+-                params[key] = type(params[key])
+-        return params
+diff --git a/gallery_dl/extractor/cohost.py b/gallery_dl/extractor/cohost.py
+index 0524239b..4722a4f1 100644
+--- a/gallery_dl/extractor/cohost.py
++++ b/gallery_dl/extractor/cohost.py
+@@ -109,7 +109,7 @@ class CohostUserExtractor(CohostExtractor):
+             "projectHandle": self.groups[0],
+             "page": 0,
+             "options": {
+-                "pinnedPostsAtTop"    : True if self.pinned else False,
++                "pinnedPostsAtTop"    : bool(self.pinned),
+                 "hideReplies"         : not self.replies,
+                 "hideShares"          : not self.shares,
+                 "hideAsks"            : not self.asks,
+diff --git a/gallery_dl/extractor/common.py b/gallery_dl/extractor/common.py
+index 2146fa65..32c8e676 100644
+--- a/gallery_dl/extractor/common.py
++++ b/gallery_dl/extractor/common.py
+@@ -185,9 +185,7 @@ class Extractor():
+                     self._dump_response(response)
+                 if (
+                     code < 400 or
+-                    code < 500 and (
+-                        not fatal and code != 429 or fatal is None) or
+-                    fatal is ...
++                    code < 500 and (not fatal and code != 429 or fatal is None)
+                 ):
+                     if encoding:
+                         response.encoding = encoding
+@@ -456,49 +454,46 @@ class Extractor():
+                     cookies = random.choice(cookies)
+             self.cookies_load(cookies)
+ 
+-    def cookies_load(self, cookies_source):
+-        if isinstance(cookies_source, dict):
+-            self.cookies_update_dict(cookies_source, self.cookies_domain)
++    def cookies_load(self, cookies):
++        if isinstance(cookies, dict):
++            self.cookies_update_dict(cookies, self.cookies_domain)
+ 
+-        elif isinstance(cookies_source, str):
+-            path = util.expand_path(cookies_source)
++        elif isinstance(cookies, str):
++            path = util.expand_path(cookies)
+             try:
+                 with open(path) as fp:
+-                    cookies = util.cookiestxt_load(fp)
++                    util.cookiestxt_load(fp, self.cookies)
+             except Exception as exc:
+                 self.log.warning("cookies: %s", exc)
+             else:
+-                self.log.debug("Loading cookies from '%s'", cookies_source)
+-                set_cookie = self.cookies.set_cookie
+-                for cookie in cookies:
+-                    set_cookie(cookie)
++                self.log.debug("Loading cookies from '%s'", cookies)
+                 self.cookies_file = path
+ 
+-        elif isinstance(cookies_source, (list, tuple)):
+-            key = tuple(cookies_source)
+-            cookies = _browser_cookies.get(key)
++        elif isinstance(cookies, (list, tuple)):
++            key = tuple(cookies)
++            cookiejar = _browser_cookies.get(key)
+ 
+-            if cookies is None:
++            if cookiejar is None:
+                 from ..cookies import load_cookies
++                cookiejar = self.cookies.__class__()
+                 try:
+-                    cookies = load_cookies(cookies_source)
++                    load_cookies(cookiejar, cookies)
+                 except Exception as exc:
+                     self.log.warning("cookies: %s", exc)
+-                    cookies = ()
+                 else:
+-                    _browser_cookies[key] = cookies
++                    _browser_cookies[key] = cookiejar
+             else:
+                 self.log.debug("Using cached cookies from %s", key)
+ 
+             set_cookie = self.cookies.set_cookie
+-            for cookie in cookies:
++            for cookie in cookiejar:
+                 set_cookie(cookie)
+ 
+         else:
+             self.log.warning(
+                 "Expected 'dict', 'list', or 'str' value for 'cookies' "
+                 "option, got '%s' (%s)",
+-                cookies_source.__class__.__name__, cookies_source)
++                cookies.__class__.__name__, cookies)
+ 
+     def cookies_store(self):
+         """Store the session's cookies in a cookies.txt file"""
+diff --git a/gallery_dl/extractor/deviantart.py b/gallery_dl/extractor/deviantart.py
+index 693def99..836fae78 100644
+--- a/gallery_dl/extractor/deviantart.py
++++ b/gallery_dl/extractor/deviantart.py
+@@ -401,7 +401,7 @@ class DeviantartExtractor(Extractor):
+         html = content["html"]
+         markup = html["markup"]
+ 
+-        if not markup or markup[0] != "{":
++        if not markup.startswith("{"):
+             return markup
+ 
+         if html["type"] == "tiptap":
+@@ -1301,7 +1301,7 @@ class DeviantartOAuthAPI():
+ 
+         metadata = extractor.config("metadata", False)
+         if not metadata:
+-            metadata = True if extractor.extra else False
++            metadata = bool(extractor.extra)
+         if metadata:
+             self.metadata = True
+ 
+diff --git a/gallery_dl/extractor/exhentai.py b/gallery_dl/extractor/exhentai.py
+index 3e6d5378..01af7a4c 100644
+--- a/gallery_dl/extractor/exhentai.py
++++ b/gallery_dl/extractor/exhentai.py
+@@ -260,9 +260,9 @@ class ExhentaiGalleryExtractor(ExhentaiExtractor):
+             "torrentcount" : extr('>Torrent Download (', ')'),
+         }
+ 
+-        uploader = data["uploader"]
+-        if uploader and uploader[0] == "<":
+-            data["uploader"] = text.unescape(text.extr(uploader, ">", "<"))
++        if data["uploader"].startswith("<"):
++            data["uploader"] = text.unescape(text.extr(
++                data["uploader"], ">", "<"))
+ 
+         f = data["favorites"][0]
+         if f == "N":
+diff --git a/gallery_dl/extractor/foolfuuka.py b/gallery_dl/extractor/foolfuuka.py
+index 44c4542b..85dd8969 100644
+--- a/gallery_dl/extractor/foolfuuka.py
++++ b/gallery_dl/extractor/foolfuuka.py
+@@ -37,7 +37,7 @@ class FoolfuukaExtractor(BaseExtractor):
+ 
+             if not url and "remote_media_link" in media:
+                 url = self.remote(media)
+-            if url and url[0] == "/":
++            if url.startswith("/"):
+                 url = self.root + url
+ 
+             post["filename"], _, post["extension"] = \
+diff --git a/gallery_dl/extractor/lensdump.py b/gallery_dl/extractor/lensdump.py
+index 72a64537..12e8860c 100644
+--- a/gallery_dl/extractor/lensdump.py
++++ b/gallery_dl/extractor/lensdump.py
+@@ -17,30 +17,42 @@ class LensdumpBase():
+     category = "lensdump"
+     root = "https://lensdump.com"
+ 
+-    def _pagination(self, page, begin, end):
+-        while True:
+-            yield from text.extract_iter(page, begin, end)
+-
+-            next = text.extr(page, ' data-pagination="next"', '>')
+-            if not next:
+-                return
+-
+-            url = text.urljoin(self.root, text.extr(next, 'href="', '"'))
+-            page = self.request(url).text
++    def nodes(self, page=None):
++        if page is None:
++            page = self.request(self.url).text
++
++        # go through all pages starting from the oldest
++        page_url = text.urljoin(self.root, text.extr(
++            text.extr(page, ' id="list-most-oldest-link"', '>'),
++            'href="', '"'))
++        while page_url is not None:
++            if page_url == self.url:
++                current_page = page
++            else:
++                current_page = self.request(page_url).text
++
++            for node in text.extract_iter(
++                    current_page, ' class="list-item ', '>'):
++                yield node
++
++            # find url of next page
++            page_url = text.extr(
++                text.extr(current_page, ' data-pagination="next"', '>'),
++                'href="', '"')
++            if page_url is not None and len(page_url) > 0:
++                page_url = text.urljoin(self.root, page_url)
++            else:
++                page_url = None
+ 
+ 
+ class LensdumpAlbumExtractor(LensdumpBase, GalleryExtractor):
+     subcategory = "album"
+-    pattern = BASE_PATTERN + r"/a/(\w+)(?:/?\?([^#]+))?"
++    pattern = BASE_PATTERN + r"/(?:((?!\w+/albums|a/|i/)\w+)|a/(\w+))"
+     example = "https://lensdump.com/a/ID"
+ 
+     def __init__(self, match):
+-        self.gallery_id, query = match.groups()
+-        if query:
+-            url = "{}/a/{}/?{}".format(self.root, self.gallery_id, query)
+-        else:
+-            url = "{}/a/{}".format(self.root, self.gallery_id)
+-        GalleryExtractor.__init__(self, match, url)
++        GalleryExtractor.__init__(self, match, match.string)
++        self.gallery_id = match.group(1) or match.group(2)
+ 
+     def metadata(self, page):
+         return {
+@@ -50,48 +62,40 @@ class LensdumpAlbumExtractor(LensdumpBase, GalleryExtractor):
+         }
+ 
+     def images(self, page):
+-        for image in self._pagination(page, ' class="list-item ', '>'):
+-
+-            data = util.json_loads(text.unquote(
+-                text.extr(image, "data-object='", "'") or
+-                text.extr(image, 'data-object="', '"')))
+-            image_id = data.get("name")
+-            image_url = data.get("url")
+-            image_title = data.get("title")
++        for node in self.nodes(page):
++            # get urls and filenames of images in current page
++            json_data = util.json_loads(text.unquote(
++                text.extr(node, "data-object='", "'") or
++                text.extr(node, 'data-object="', '"')))
++            image_id = json_data.get('name')
++            image_url = json_data.get('url')
++            image_title = json_data.get('title')
+             if image_title is not None:
+                 image_title = text.unescape(image_title)
+-
+             yield (image_url, {
+-                "id"       : image_id,
+-                "url"      : image_url,
+-                "title"    : image_title,
+-                "name"     : data.get("filename"),
+-                "filename" : image_id,
+-                "extension": data.get("extension"),
+-                "width"    : text.parse_int(data.get("width")),
+-                "height"   : text.parse_int(data.get("height")),
++                'id': image_id,
++                'url': image_url,
++                'title': image_title,
++                'name': json_data.get('filename'),
++                'filename': image_id,
++                'extension': json_data.get('extension'),
++                'height': text.parse_int(json_data.get('height')),
++                'width': text.parse_int(json_data.get('width')),
+             })
+ 
+ 
+ class LensdumpAlbumsExtractor(LensdumpBase, Extractor):
+     """Extractor for album list from lensdump.com"""
+     subcategory = "albums"
+-    pattern = BASE_PATTERN + r"/(?![ai]/)([^/?#]+)(?:/?\?([^#]+))?"
+-    example = "https://lensdump.com/USER"
++    pattern = BASE_PATTERN + r"/\w+/albums"
++    example = "https://lensdump.com/USER/albums"
+ 
+     def items(self):
+-        user, query = self.groups
+-        url = "{}/{}/".format(self.root, user)
+-        if query:
+-            params = text.parse_query(query)
+-        else:
+-            params = {"sort": "date_asc", "page": "1"}
+-        page = self.request(url, params=params).text
+-
+-        data = {"_extractor": LensdumpAlbumExtractor}
+-        for album_path in self._pagination(page, 'data-url-short="', '"'):
+-            album_url = text.urljoin(self.root, album_path)
+-            yield Message.Queue, album_url, data
++        for node in self.nodes():
++            album_url = text.urljoin(self.root, text.extr(
++                node, 'data-url-short="', '"'))
++            yield Message.Queue, album_url, {
++                "_extractor": LensdumpAlbumExtractor}
+ 
+ 
+ class LensdumpImageExtractor(LensdumpBase, Extractor):
+@@ -103,13 +107,16 @@ class LensdumpImageExtractor(LensdumpBase, Extractor):
+     pattern = r"(?:https?://)?(?:(?:i\d?\.)?lensdump\.com|\w\.l3n\.co)/i/(\w+)"
+     example = "https://lensdump.com/i/ID"
+ 
++    def __init__(self, match):
++        Extractor.__init__(self, match)
++        self.key = match.group(1)
++
+     def items(self):
+-        key = self.groups[0]
+-        url = "{}/i/{}".format(self.root, key)
++        url = "{}/i/{}".format(self.root, self.key)
+         extr = text.extract_from(self.request(url).text)
+ 
+         data = {
+-            "id"    : key,
++            "id"    : self.key,
+             "title" : text.unescape(extr(
+                 'property="og:title" content="', '"')),
+             "url"   : extr(
+diff --git a/gallery_dl/extractor/lolisafe.py b/gallery_dl/extractor/lolisafe.py
+index 044f4f51..6fc06894 100644
+--- a/gallery_dl/extractor/lolisafe.py
++++ b/gallery_dl/extractor/lolisafe.py
+@@ -47,15 +47,7 @@ class LolisafeAlbumExtractor(LolisafeExtractor):
+             url = file["file"]
+             file.update(data)
+             text.nameext_from_url(url, file)
+-
+-            if "name" in file:
+-                name = file["name"]
+-                file["name"] = name.rpartition(".")[0] or name
+-                file["id"] = file["filename"].rpartition("-")[2]
+-            else:
+-                file["name"], sep, file["id"] = \
+-                    file["filename"].rpartition("-")
+-
++            file["name"], sep, file["id"] = file["filename"].rpartition("-")
+             yield Message.Url, url, file
+ 
+     def fetch_album(self, album_id):
+diff --git a/gallery_dl/extractor/mangadex.py b/gallery_dl/extractor/mangadex.py
+index 32283579..bca7e4db 100644
+--- a/gallery_dl/extractor/mangadex.py
++++ b/gallery_dl/extractor/mangadex.py
+@@ -174,20 +174,6 @@ class MangadexListExtractor(MangadexExtractor):
+                 yield Message.Queue, url, data
+ 
+ 
+-class MangadexAuthorExtractor(MangadexExtractor):
+-    """Extractor for mangadex authors"""
+-    subcategory = "author"
+-    pattern = BASE_PATTERN + r"/author/([0-9a-f-]+)"
+-    example = ("https://mangadex.org/author"
+-               "/01234567-89ab-cdef-0123-456789abcdef/NAME")
+-
+-    def items(self):
+-        for manga in self.api.manga_author(self.uuid):
+-            manga["_extractor"] = MangadexMangaExtractor
+-            url = "{}/title/{}".format(self.root, manga["id"])
+-            yield Message.Queue, url, manga
+-
+-
+ class MangadexAPI():
+     """Interface for the MangaDex API v5
+ 
+@@ -209,10 +195,6 @@ class MangadexAPI():
+     def athome_server(self, uuid):
+         return self._call("/at-home/server/" + uuid)
+ 
+-    def author(self, uuid, manga=False):
+-        params = {"includes[]": ("manga",)} if manga else None
+-        return self._call("/author/" + uuid, params)["data"]
+-
+     def chapter(self, uuid):
+         params = {"includes[]": ("scanlation_group",)}
+         return self._call("/chapter/" + uuid, params)["data"]
+@@ -221,28 +203,24 @@ class MangadexAPI():
+         return self._call("/list/" + uuid)["data"]
+ 
+     def list_feed(self, uuid):
+-        return self._pagination_chapters("/list/" + uuid + "/feed")
++        return self._pagination("/list/" + uuid + "/feed")
+ 
+     @memcache(keyarg=1)
+     def manga(self, uuid):
+         params = {"includes[]": ("artist", "author")}
+         return self._call("/manga/" + uuid, params)["data"]
+ 
+-    def manga_author(self, uuid_author):
+-        params = {"authorOrArtist": uuid_author}
+-        return self._pagination_manga("/manga", params)
+-
+     def manga_feed(self, uuid):
+         order = "desc" if self.extractor.config("chapter-reverse") else "asc"
+         params = {
+             "order[volume]" : order,
+             "order[chapter]": order,
+         }
+-        return self._pagination_chapters("/manga/" + uuid + "/feed", params)
++        return self._pagination("/manga/" + uuid + "/feed", params)
+ 
+     def user_follows_manga_feed(self):
+         params = {"order[publishAt]": "desc"}
+-        return self._pagination_chapters("/user/follows/manga/feed", params)
++        return self._pagination("/user/follows/manga/feed", params)
+ 
+     def authenticate(self):
+         self.headers["Authorization"] = \
+@@ -289,31 +267,22 @@ class MangadexAPI():
+             raise exception.StopExtraction(
+                 "%s %s (%s)", response.status_code, response.reason, msg)
+ 
+-    def _pagination_chapters(self, endpoint, params=None):
+-        if params is None:
+-            params = {}
+-
+-        lang = self.extractor.config("lang")
+-        if isinstance(lang, str) and "," in lang:
+-            lang = lang.split(",")
+-        params["translatedLanguage[]"] = lang
+-        params["includes[]"] = ("scanlation_group",)
+-
+-        return self._pagination(endpoint, params)
+-
+-    def _pagination_manga(self, endpoint, params=None):
++    def _pagination(self, endpoint, params=None):
+         if params is None:
+             params = {}
+ 
+-        return self._pagination(endpoint, params)
+-
+-    def _pagination(self, endpoint, params):
+         config = self.extractor.config
+-
+         ratings = config("ratings")
+         if ratings is None:
+             ratings = ("safe", "suggestive", "erotica", "pornographic")
++
++        lang = config("lang")
++        if isinstance(lang, str) and "," in lang:
++            lang = lang.split(",")
++
+         params["contentRating[]"] = ratings
++        params["translatedLanguage[]"] = lang
++        params["includes[]"] = ("scanlation_group",)
+         params["offset"] = 0
+ 
+         api_params = config("api-parameters")
+diff --git a/gallery_dl/extractor/mangakakalot.py b/gallery_dl/extractor/mangakakalot.py
+index 9fc8681d..0183b25f 100644
+--- a/gallery_dl/extractor/mangakakalot.py
++++ b/gallery_dl/extractor/mangakakalot.py
+@@ -19,7 +19,7 @@ BASE_PATTERN = r"(?:https?://)?(?:ww[\dw]?\.)?mangakakalot\.tv"
+ class MangakakalotBase():
+     """Base class for mangakakalot extractors"""
+     category = "mangakakalot"
+-    root = "https://ww8.mangakakalot.tv"
++    root = "https://ww6.mangakakalot.tv"
+ 
+ 
+ class MangakakalotChapterExtractor(MangakakalotBase, ChapterExtractor):
+@@ -40,7 +40,7 @@ class MangakakalotChapterExtractor(MangakakalotBase, ChapterExtractor):
+         match = re.match(
+             r"(?:[Vv]ol\. *(\d+) )?"
+             r"[Cc]hapter *([^:]*)"
+-            r"(?:: *(.+))?", info or "")
++            r"(?:: *(.+))?", info)
+         volume, chapter, title = match.groups() if match else ("", "", info)
+         chapter, sep, minor = chapter.partition(".")
+ 
+@@ -86,7 +86,7 @@ class MangakakalotMangaExtractor(MangakakalotBase, MangaExtractor):
+             data["chapter"] = text.parse_int(chapter)
+             data["chapter_minor"] = sep + minor
+ 
+-            if url[0] == "/":
++            if url.startswith("/"):
+                 url = self.root + url
+             results.append((url, data.copy()))
+         return results
+diff --git a/gallery_dl/extractor/newgrounds.py b/gallery_dl/extractor/newgrounds.py
+index 61ffdee8..2928573d 100644
+--- a/gallery_dl/extractor/newgrounds.py
++++ b/gallery_dl/extractor/newgrounds.py
+@@ -14,9 +14,6 @@ from ..cache import cache
+ import itertools
+ import re
+ 
+-BASE_PATTERN = r"(?:https?://)?(?:www\.)?newgrounds\.com"
+-USER_PATTERN = r"(?:https?://)?([\w-]+)\.newgrounds\.com"
+-
+ 
+ class NewgroundsExtractor(Extractor):
+     """Base class for newgrounds extractors"""
+@@ -96,7 +93,7 @@ class NewgroundsExtractor(Extractor):
+ 
+     def posts(self):
+         """Return URLs of all relevant post pages"""
+-        return self._pagination(self._path, self.groups[1])
++        return self._pagination(self._path)
+ 
+     def metadata(self):
+         """Return general metadata"""
+@@ -337,10 +334,10 @@ class NewgroundsExtractor(Extractor):
+         for fmt in formats:
+             yield fmt[1][0]["src"]
+ 
+-    def _pagination(self, kind, pnum=1):
++    def _pagination(self, kind):
+         url = "{}/{}".format(self.user_root, kind)
+         params = {
+-            "page": text.parse_int(pnum, 1),
++            "page": 1,
+             "isAjaxRequest": "1",
+         }
+         headers = {
+@@ -403,7 +400,8 @@ class NewgroundsImageExtractor(NewgroundsExtractor):
+ class NewgroundsMediaExtractor(NewgroundsExtractor):
+     """Extractor for a media file from newgrounds.com"""
+     subcategory = "media"
+-    pattern = BASE_PATTERN + r"(/(?:portal/view|audio/listen)/\d+)"
++    pattern = (r"(?:https?://)?(?:www\.)?newgrounds\.com"
++               r"(/(?:portal/view|audio/listen)/\d+)")
+     example = "https://www.newgrounds.com/portal/view/12345"
+ 
+     def __init__(self, match):
+@@ -418,35 +416,35 @@ class NewgroundsMediaExtractor(NewgroundsExtractor):
+ class NewgroundsArtExtractor(NewgroundsExtractor):
+     """Extractor for all images of a newgrounds user"""
+     subcategory = _path = "art"
+-    pattern = USER_PATTERN + r"/art(?:(?:/page/|/?\?page=)(\d+))?/?$"
++    pattern = r"(?:https?://)?([\w-]+)\.newgrounds\.com/art/?$"
+     example = "https://USER.newgrounds.com/art"
+ 
+ 
+ class NewgroundsAudioExtractor(NewgroundsExtractor):
+     """Extractor for all audio submissions of a newgrounds user"""
+     subcategory = _path = "audio"
+-    pattern = USER_PATTERN + r"/audio(?:(?:/page/|/?\?page=)(\d+))?/?$"
++    pattern = r"(?:https?://)?([\w-]+)\.newgrounds\.com/audio/?$"
+     example = "https://USER.newgrounds.com/audio"
+ 
+ 
+ class NewgroundsMoviesExtractor(NewgroundsExtractor):
+     """Extractor for all movies of a newgrounds user"""
+     subcategory = _path = "movies"
+-    pattern = USER_PATTERN + r"/movies(?:(?:/page/|/?\?page=)(\d+))?/?$"
++    pattern = r"(?:https?://)?([\w-]+)\.newgrounds\.com/movies/?$"
+     example = "https://USER.newgrounds.com/movies"
+ 
+ 
+ class NewgroundsGamesExtractor(NewgroundsExtractor):
+     """Extractor for a newgrounds user's games"""
+     subcategory = _path = "games"
+-    pattern = USER_PATTERN + r"/games(?:(?:/page/|/?\?page=)(\d+))?/?$"
++    pattern = r"(?:https?://)?([\w-]+)\.newgrounds\.com/games/?$"
+     example = "https://USER.newgrounds.com/games"
+ 
+ 
+ class NewgroundsUserExtractor(NewgroundsExtractor):
+     """Extractor for a newgrounds user profile"""
+     subcategory = "user"
+-    pattern = USER_PATTERN + r"/?$"
++    pattern = r"(?:https?://)?([\w-]+)\.newgrounds\.com/?$"
+     example = "https://USER.newgrounds.com"
+ 
+     def initialize(self):
+@@ -466,22 +464,25 @@ class NewgroundsFavoriteExtractor(NewgroundsExtractor):
+     """Extractor for posts favorited by a newgrounds user"""
+     subcategory = "favorite"
+     directory_fmt = ("{category}", "{user}", "Favorites")
+-    pattern = (USER_PATTERN + r"/favorites(?!/following)(?:/(art|audio|movies)"
+-               r"(?:(?:/page/|/?\?page=)(\d+))?)?")
++    pattern = (r"(?:https?://)?([\w-]+)\.newgrounds\.com"
++               r"/favorites(?!/following)(?:/(art|audio|movies))?/?")
+     example = "https://USER.newgrounds.com/favorites"
+ 
++    def __init__(self, match):
++        NewgroundsExtractor.__init__(self, match)
++        self.kind = match.group(2)
++
+     def posts(self):
+-        _, kind, pnum = self.groups
+-        if kind:
+-            return self._pagination_favorites(kind, pnum)
++        if self.kind:
++            return self._pagination(self.kind)
+         return itertools.chain.from_iterable(
+-            self._pagination_favorites(k) for k in ("art", "audio", "movies")
++            self._pagination(k) for k in ("art", "audio", "movies")
+         )
+ 
+-    def _pagination_favorites(self, kind, pnum=1):
++    def _pagination(self, kind):
+         url = "{}/favorites/{}".format(self.user_root, kind)
+         params = {
+-            "page": text.parse_int(pnum, 1),
++            "page": 1,
+             "isAjaxRequest": "1",
+         }
+         headers = {
+@@ -513,13 +514,12 @@ class NewgroundsFavoriteExtractor(NewgroundsExtractor):
+ class NewgroundsFollowingExtractor(NewgroundsFavoriteExtractor):
+     """Extractor for a newgrounds user's favorited users"""
+     subcategory = "following"
+-    pattern = USER_PATTERN + r"/favorites/(following)"
++    pattern = r"(?:https?://)?([\w-]+)\.newgrounds\.com/favorites/(following)"
+     example = "https://USER.newgrounds.com/favorites/following"
+ 
+     def items(self):
+-        _, kind, pnum = self.groups
+         data = {"_extractor": NewgroundsUserExtractor}
+-        for url in self._pagination_favorites(kind, pnum):
++        for url in self._pagination(self.kind):
+             yield Message.Queue, url, data
+ 
+     @staticmethod
+@@ -534,12 +534,13 @@ class NewgroundsSearchExtractor(NewgroundsExtractor):
+     """Extractor for newgrounds.com search reesults"""
+     subcategory = "search"
+     directory_fmt = ("{category}", "search", "{search_tags}")
+-    pattern = BASE_PATTERN + r"/search/conduct/([^/?#]+)/?\?([^#]+)"
++    pattern = (r"(?:https?://)?(?:www\.)?newgrounds\.com"
++               r"/search/conduct/([^/?#]+)/?\?([^#]+)")
+     example = "https://www.newgrounds.com/search/conduct/art?terms=QUERY"
+ 
+     def __init__(self, match):
+         NewgroundsExtractor.__init__(self, match)
+-        self._path, query = self.groups
++        self._path, query = match.groups()
+         self.query = text.parse_query(query)
+ 
+     def posts(self):
+@@ -549,20 +550,19 @@ class NewgroundsSearchExtractor(NewgroundsExtractor):
+                     for s in suitabilities.split(",")}
+             self.request(self.root + "/suitabilities",
+                          method="POST", data=data)
+-        return self._pagination_search(
+-            "/search/conduct/" + self._path, self.query)
++        return self._pagination("/search/conduct/" + self._path, self.query)
+ 
+     def metadata(self):
+         return {"search_tags": self.query.get("terms", "")}
+ 
+-    def _pagination_search(self, path, params):
++    def _pagination(self, path, params):
+         url = self.root + path
+-        params["inner"] = "1"
+-        params["page"] = text.parse_int(params.get("page"), 1)
+         headers = {
+             "Accept": "application/json, text/javascript, */*; q=0.01",
+             "X-Requested-With": "XMLHttpRequest",
+         }
++        params["inner"] = "1"
++        params["page"] = 1
+ 
+         while True:
+             data = self.request(url, params=params, headers=headers).json()
+diff --git a/gallery_dl/extractor/nozomi.py b/gallery_dl/extractor/nozomi.py
+index 851f663a..8c7ffe52 100644
+--- a/gallery_dl/extractor/nozomi.py
++++ b/gallery_dl/extractor/nozomi.py
+@@ -63,8 +63,7 @@ class NozomiExtractor(Extractor):
+             yield Message.Directory, post
+             for post["num"], image in enumerate(images, 1):
+                 post["filename"] = post["dataid"] = did = image["dataid"]
+-                post["is_video"] = video = \
+-                    True if image.get("is_video") else False
++                post["is_video"] = video = bool(image.get("is_video"))
+ 
+                 ext = image["type"]
+                 if video:
+diff --git a/gallery_dl/extractor/patreon.py b/gallery_dl/extractor/patreon.py
+index 0b64ea3b..d47ffa27 100644
+--- a/gallery_dl/extractor/patreon.py
++++ b/gallery_dl/extractor/patreon.py
+@@ -56,7 +56,6 @@ class PatreonExtractor(Extractor):
+                     text.nameext_from_url(name, post)
+                     if text.ext_from_url(url) == "m3u8":
+                         url = "ytdl:" + url
+-                        post["_ytdl_manifest"] = "hls"
+                         post["extension"] = "mp4"
+                     yield Message.Url, url, post
+                 else:
+@@ -311,7 +310,7 @@ class PatreonCreatorExtractor(PatreonExtractor):
+     subcategory = "creator"
+     pattern = (r"(?:https?://)?(?:www\.)?patreon\.com"
+                r"/(?!(?:home|join|posts|login|signup)(?:$|[/?#]))"
+-               r"(?:c/)?([^/?#]+)(?:/posts)?/?(?:\?([^#]+))?")
++               r"([^/?#]+)(?:/posts)?/?(?:\?([^#]+))?")
+     example = "https://www.patreon.com/USER"
+ 
+     def posts(self):
+@@ -341,9 +340,9 @@ class PatreonCreatorExtractor(PatreonExtractor):
+ 
+         user_id = query.get("u")
+         if user_id:
+-            url = "{}/user?u={}".format(self.root, user_id)
++            url = "{}/user/posts?u={}".format(self.root, user_id)
+         else:
+-            url = "{}/{}".format(self.root, creator)
++            url = "{}/{}/posts".format(self.root, creator)
+         page = self.request(url, notfound="creator").text
+ 
+         try:
+diff --git a/gallery_dl/extractor/pinterest.py b/gallery_dl/extractor/pinterest.py
+index 499c579d..8c04ed59 100644
+--- a/gallery_dl/extractor/pinterest.py
++++ b/gallery_dl/extractor/pinterest.py
+@@ -18,8 +18,8 @@ BASE_PATTERN = r"(?:https?://)?(?:\w+\.)?pinterest\.[\w.]+"
+ class PinterestExtractor(Extractor):
+     """Base class for pinterest extractors"""
+     category = "pinterest"
+-    filename_fmt = "{category}_{id}{media_id|page_id:?_//}.{extension}"
+-    archive_fmt = "{id}{media_id|page_id}"
++    filename_fmt = "{category}_{id}{media_id:?_//}.{extension}"
++    archive_fmt = "{id}{media_id}"
+     root = "https://www.pinterest.com"
+ 
+     def _init(self):
+@@ -30,12 +30,12 @@ class PinterestExtractor(Extractor):
+             self.root = text.ensure_http_scheme(domain)
+ 
+         self.api = PinterestAPI(self)
+-        self.stories = self.config("stories", True)
+-        self.videos = self.config("videos", True)
+ 
+     def items(self):
+         data = self.metadata()
++        videos = self.config("videos", True)
+ 
++        yield Message.Directory, data
+         for pin in self.pins():
+ 
+             if isinstance(pin, tuple):
+@@ -43,35 +43,40 @@ class PinterestExtractor(Extractor):
+                 yield Message.Queue, url, data
+                 continue
+ 
+-            try:
+-                files = self._extract_files(pin)
+-            except Exception as exc:
+-                self.log.debug("", exc_info=exc)
+-                self.log.warning(
+-                    "%s: Error when extracting download URLs (%s: %s)",
+-                    pin.get("id"), exc.__class__.__name__, exc)
+-                continue
+-
+             pin.update(data)
+-            pin["count"] = len(files)
+ 
+-            yield Message.Directory, pin
+-            for pin["num"], file in enumerate(files, 1):
+-                url = file["url"]
+-                text.nameext_from_url(url, pin)
+-                pin.update(file)
++            carousel_data = pin.get("carousel_data")
++            if carousel_data:
++                pin["count"] = len(carousel_data["carousel_slots"])
++                for num, slot in enumerate(carousel_data["carousel_slots"], 1):
++                    slot["media_id"] = slot.pop("id")
++                    pin.update(slot)
++                    pin["num"] = num
++                    size, image = next(iter(slot["images"].items()))
++                    url = image["url"].replace("/" + size + "/", "/originals/")
++                    yield Message.Url, url, text.nameext_from_url(url, pin)
++
++            else:
++                try:
++                    media = self._media_from_pin(pin)
++                except Exception:
++                    self.log.debug("Unable to fetch download URL for pin %s",
++                                   pin.get("id"))
++                    continue
+ 
+-                if "media_id" not in file:
++                if videos or media.get("duration") is None:
++                    pin.update(media)
++                    pin["num"] = pin["count"] = 1
+                     pin["media_id"] = ""
+-                if "page_id" not in file:
+-                    pin["page_id"] = ""
+ 
+-                if pin["extension"] == "m3u8":
+-                    url = "ytdl:" + url
+-                    pin["_ytdl_manifest"] = "hls"
+-                    pin["extension"] = "mp4"
++                    url = media["url"]
++                    text.nameext_from_url(url, pin)
+ 
+-                yield Message.Url, url, pin
++                    if pin["extension"] == "m3u8":
++                        url = "ytdl:" + url
++                        pin["extension"] = "mp4"
++
++                    yield Message.Url, url, pin
+ 
+     def metadata(self):
+         """Return general metadata"""
+@@ -79,108 +84,26 @@ class PinterestExtractor(Extractor):
+     def pins(self):
+         """Return all relevant pin objects"""
+ 
+-    def _extract_files(self, pin):
+-        story_pin_data = pin.get("story_pin_data")
+-        if story_pin_data and self.stories:
+-            return self._extract_story(pin, story_pin_data)
+-
+-        carousel_data = pin.get("carousel_data")
+-        if carousel_data:
+-            return self._extract_carousel(pin, carousel_data)
+-
++    @staticmethod
++    def _media_from_pin(pin):
+         videos = pin.get("videos")
+-        if videos and self.videos:
+-            return (self._extract_video(videos),)
++        if videos:
++            video_formats = videos["video_list"]
+ 
+-        try:
+-            return (pin["images"]["orig"],)
+-        except Exception:
+-            self.log.debug("%s: No files found", pin.get("id"))
+-            return ()
+-
+-    def _extract_story(self, pin, story):
+-        files = []
+-        story_id = story.get("id")
+-
+-        for page in story["pages"]:
+-            page_id = page.get("id")
+-
+-            for block in page["blocks"]:
+-                type = block.get("type")
+-
+-                if type == "story_pin_image_block":
+-                    if 1 == len(page["blocks"]) == len(story["pages"]):
+-                        try:
+-                            media = pin["images"]["orig"]
+-                        except Exception:
+-                            media = self._extract_image(page, block)
+-                    else:
+-                        media = self._extract_image(page, block)
+-
+-                elif type == "story_pin_video_block":
+-                    video = block["video"]
+-                    media = self._extract_video(video)
+-                    media["media_id"] = video.get("id") or ""
+-
+-                elif type == "story_pin_paragraph_block":
+-                    media = {"url": "text:" + block["text"],
+-                             "extension": "txt",
+-                             "media_id": block.get("id")}
+-
+-                else:
+-                    self.log.warning("%s: Unsupported story block '%s'",
+-                                     pin.get("id"), type)
+-                    continue
++            for fmt in ("V_HLSV4", "V_HLSV3_WEB", "V_HLSV3_MOBILE"):
++                if fmt in video_formats:
++                    media = video_formats[fmt]
++                    break
++            else:
++                media = max(video_formats.values(),
++                            key=lambda x: x.get("width", 0))
+ 
+-                media["story_id"] = story_id
+-                media["page_id"] = page_id
+-                files.append(media)
+-
+-        return files
+-
+-    def _extract_carousel(self, pin, carousel_data):
+-        files = []
+-        for slot in carousel_data["carousel_slots"]:
+-            size, image = next(iter(slot["images"].items()))
+-            slot["media_id"] = slot.pop("id")
+-            slot["url"] = image["url"].replace(
+-                "/" + size + "/", "/originals/", 1)
+-            files.append(slot)
+-        return files
+-
+-    def _extract_image(self, page, block):
+-        sig = block.get("image_signature") or page["image_signature"]
+-        url_base = "https://i.pinimg.com/originals/{}/{}/{}/{}.".format(
+-            sig[0:2], sig[2:4], sig[4:6], sig)
+-        url_jpg = url_base + "jpg"
+-        url_png = url_base + "png"
+-        url_webp = url_base + "webp"
++            if "V_720P" in video_formats:
++                media["_fallback"] = (video_formats["V_720P"]["url"],)
+ 
+-        try:
+-            media = block["image"]["images"]["originals"]
+-        except Exception:
+-            media = {"url": url_jpg, "_fallback": (url_png, url_webp,)}
++            return media
+ 
+-        if media["url"] == url_jpg:
+-            media["_fallback"] = (url_png, url_webp,)
+-        else:
+-            media["_fallback"] = (url_jpg, url_png, url_webp,)
+-        media["media_id"] = sig
+-
+-        return media
+-
+-    def _extract_video(self, video):
+-        video_formats = video["video_list"]
+-        for fmt in ("V_HLSV4", "V_HLSV3_WEB", "V_HLSV3_MOBILE"):
+-            if fmt in video_formats:
+-                media = video_formats[fmt]
+-                break
+-        else:
+-            media = max(video_formats.values(),
+-                        key=lambda x: x.get("width", 0))
+-        if "V_720P" in video_formats:
+-            media["_fallback"] = (video_formats["V_720P"]["url"],)
+-        return media
++        return pin["images"]["orig"]
+ 
+ 
+ class PinterestPinExtractor(PinterestExtractor):
+diff --git a/gallery_dl/extractor/pixiv.py b/gallery_dl/extractor/pixiv.py
+index afa62d1e..c2d12438 100644
+--- a/gallery_dl/extractor/pixiv.py
++++ b/gallery_dl/extractor/pixiv.py
+@@ -38,7 +38,6 @@ class PixivExtractor(Extractor):
+         self.meta_user = self.config("metadata")
+         self.meta_bookmark = self.config("metadata-bookmark")
+         self.meta_comments = self.config("comments")
+-        self.meta_captions = self.config("captions")
+ 
+     def items(self):
+         tags = self.config("tags", "japanese")
+@@ -77,8 +76,8 @@ class PixivExtractor(Extractor):
+                 detail = self.api.illust_bookmark_detail(work["id"])
+                 work["tags_bookmark"] = [tag["name"] for tag in detail["tags"]
+                                          if tag["is_registered"]]
+-            if self.meta_captions and not work.get("caption") and \
+-                    not work.get("_mypixiv") and not work.get("_ajax"):
++            if self.sanity_workaround and not work.get("caption") and \
++                    not work.get("_mypixiv"):
+                 body = self._request_ajax("/illust/" + str(work["id"]))
+                 if body:
+                     work["caption"] = text.unescape(body["illustComment"])
+@@ -105,7 +104,34 @@ class PixivExtractor(Extractor):
+         del work["image_urls"]
+         del work["meta_pages"]
+ 
+-        if meta_pages:
++        if work["type"] == "ugoira":
++            if self.load_ugoira:
++                try:
++                    return self._extract_ugoira(work)
++                except exception.StopExtraction as exc:
++                    self.log.warning(
++                        "Unable to retrieve Ugoira metatdata (%s - %s)",
++                        work["id"], exc.message)
++
++        elif work["page_count"] == 1:
++            url = meta_single_page["original_image_url"]
++            if url == self.sanity_url:
++                if self.sanity_workaround:
++                    self.log.warning("%s: 'sanity_level' warning", work["id"])
++                    body = self._request_ajax("/illust/" + str(work["id"]))
++                    return self._extract_ajax(work, body)
++                else:
++                    self.log.warning(
++                        "%s: Unable to download work ('sanity_level' warning)",
++                        work["id"])
++            elif url == self.mypixiv_url:
++                work["_mypixiv"] = True
++                self.log.warning("%s: 'My pixiv' locked", work["id"])
++                return ()
++            else:
++                return ({"url": url},)
++
++        else:
+             return [
+                 {
+                     "url"   : img["image_urls"]["original"],
+@@ -114,29 +140,6 @@ class PixivExtractor(Extractor):
+                 for num, img in enumerate(meta_pages)
+             ]
+ 
+-        url = meta_single_page["original_image_url"]
+-        if url == self.sanity_url:
+-            work["_ajax"] = True
+-            self.log.warning("%s: 'limit_sanity_level' warning", work["id"])
+-            if self.sanity_workaround:
+-                body = self._request_ajax("/illust/" + str(work["id"]))
+-                return self._extract_ajax(work, body)
+-
+-        elif url == self.mypixiv_url:
+-            work["_mypixiv"] = True
+-            self.log.warning("%s: 'My pixiv' locked", work["id"])
+-
+-        elif work["type"] != "ugoira":
+-            return ({"url": url},)
+-
+-        elif self.load_ugoira:
+-            try:
+-                return self._extract_ugoira(work)
+-            except Exception as exc:
+-                self.log.warning(
+-                    "%s: Unable to retrieve Ugoira metatdata (%s - %s)",
+-                    work["id"], exc.__class__.__name__, exc)
+-
+         return ()
+ 
+     def _extract_ugoira(self, work):
+@@ -183,7 +186,6 @@ class PixivExtractor(Extractor):
+             return None
+ 
+     def _extract_ajax(self, work, body):
+-        work["_ajax"] = True
+         url = self._extract_ajax_url(body)
+         if not url:
+             return ()
+@@ -241,12 +243,12 @@ class PixivExtractor(Extractor):
+             original = body["urls"]["original"]
+             if original:
+                 return original
+-        except Exception:
++        except KeyError:
+             pass
+ 
+         try:
+             square1200 = body["userIllusts"][body["id"]]["url"]
+-        except Exception:
++        except KeyError:
+             return
+         parts = square1200.rpartition("_p0")[0].split("/")
+         del parts[3:5]
+@@ -291,6 +293,9 @@ class PixivExtractor(Extractor):
+             "x_restrict"      : 0,
+         }
+ 
++    def _web_to_mobile(self, work):
++        return work
++
+     def works(self):
+         """Return an iterable containing all relevant 'work' objects"""
+ 
+@@ -334,12 +339,10 @@ class PixivArtworksExtractor(PixivExtractor):
+                r"(?:/([^/?#]+))?/?(?:$|[?#])"
+                r"|member_illust\.php\?id=(\d+)(?:&([^#]+))?)")
+     example = "https://www.pixiv.net/en/users/12345/artworks"
+-    _warn_phpsessid = True
+-
+-    def _init(self):
+-        PixivExtractor._init(self)
+ 
+-        u1, t1, u2, t2 = self.groups
++    def __init__(self, match):
++        PixivExtractor.__init__(self, match)
++        u1, t1, u2, t2 = match.groups()
+         if t1:
+             t1 = text.unquote(t1)
+         elif t2:
+@@ -347,15 +350,6 @@ class PixivArtworksExtractor(PixivExtractor):
+         self.user_id = u1 or u2
+         self.tag = t1 or t2
+ 
+-        if self.sanity_workaround:
+-            self.cookies_domain = domain = ".pixiv.net"
+-            self._init_cookies()
+-            if self._warn_phpsessid:
+-                PixivArtworksExtractor._warn_phpsessid = False
+-                if not self.cookies.get("PHPSESSID", domain=domain):
+-                    self.log.warning("No 'PHPSESSID' cookie set. Can detect on"
+-                                     "ly non R-18 'limit_sanity_level' works.")
+-
+     def metadata(self):
+         if self.config("metadata"):
+             self.api.user_detail(self.user_id)
+@@ -364,19 +358,6 @@ class PixivArtworksExtractor(PixivExtractor):
+     def works(self):
+         works = self.api.user_illusts(self.user_id)
+ 
+-        if self.sanity_workaround:
+-            body = self._request_ajax(
+-                "/user/{}/profile/all".format(self.user_id))
+-            try:
+-                ajax_ids = list(map(int, body["illusts"]))
+-                ajax_ids.extend(map(int, body["manga"]))
+-                ajax_ids.sort()
+-            except Exception as exc:
+-                self.log.warning("Unable to collect artwork IDs using AJAX "
+-                                 "API (%s: %s)", exc.__class__.__name__, exc)
+-            else:
+-                works = self._extend_sanity(works, ajax_ids)
+-
+         if self.tag:
+             tag = self.tag.lower()
+             works = (
+@@ -386,35 +367,6 @@ class PixivArtworksExtractor(PixivExtractor):
+ 
+         return works
+ 
+-    def _extend_sanity(self, works, ajax_ids):
+-        user = {"id": 1}
+-        index = len(ajax_ids) - 1
+-
+-        for work in works:
+-            while index >= 0:
+-                work_id = work["id"]
+-                ajax_id = ajax_ids[index]
+-
+-                if ajax_id == work_id:
+-                    index -= 1
+-                    break
+-
+-                elif ajax_id > work_id:
+-                    index -= 1
+-                    self.log.debug("Inserting work %s", ajax_id)
+-                    yield self._make_work(ajax_id, self.sanity_url, user)
+-
+-                else:  # ajax_id < work_id
+-                    break
+-
+-            yield work
+-
+-        while index >= 0:
+-            ajax_id = ajax_ids[index]
+-            self.log.debug("Inserting work %s", ajax_id)
+-            yield self._make_work(ajax_id, self.sanity_url, user)
+-            index -= 1
+-
+ 
+ class PixivAvatarExtractor(PixivExtractor):
+     """Extractor for pixiv avatars"""
+diff --git a/gallery_dl/extractor/postmill.py b/gallery_dl/extractor/postmill.py
+index 88771758..29b351ba 100644
+--- a/gallery_dl/extractor/postmill.py
++++ b/gallery_dl/extractor/postmill.py
+@@ -50,7 +50,7 @@ class PostmillExtractor(BaseExtractor):
+             forum = match.group(1)
+             id = int(match.group(2))
+ 
+-            is_text_post = (url[0] == "/")
++            is_text_post = url.startswith("/")
+             is_image_post = self._search_image_tag(page) is not None
+             data = {
+                 "title": title,
+diff --git a/gallery_dl/extractor/reddit.py b/gallery_dl/extractor/reddit.py
+index 8577e74b..ce602f6c 100644
+--- a/gallery_dl/extractor/reddit.py
++++ b/gallery_dl/extractor/reddit.py
+@@ -31,7 +31,6 @@ class RedditExtractor(Extractor):
+         parentdir = self.config("parent-directory")
+         max_depth = self.config("recursion", 0)
+         previews = self.config("previews", True)
+-        embeds = self.config("embeds", True)
+ 
+         videos = self.config("videos", True)
+         if videos:
+@@ -101,7 +100,7 @@ class RedditExtractor(Extractor):
+                     for comment in comments:
+                         html = comment["body_html"] or ""
+                         href = (' href="' in html)
+-                        media = (embeds and "media_metadata" in comment)
++                        media = ("media_metadata" in comment)
+ 
+                         if media or href:
+                             comment["date"] = text.parse_timestamp(
+@@ -212,9 +211,8 @@ class RedditExtractor(Extractor):
+     def _extract_video_dash(self, submission):
+         submission["_ytdl_extra"] = {"title": submission["title"]}
+         try:
+-            url = submission["secure_media"]["reddit_video"]["dash_url"]
+-            submission["_ytdl_manifest"] = "dash"
+-            return url
++            return (submission["secure_media"]["reddit_video"]["dash_url"] +
++                    "#__youtubedl_smuggle=%7B%22to_generic%22%3A+1%7D")
+         except Exception:
+             return submission["url"]
+ 
+diff --git a/gallery_dl/extractor/rule34vault.py b/gallery_dl/extractor/rule34vault.py
+new file mode 100644
+index 00000000..de2c0bf6
+--- /dev/null
++++ b/gallery_dl/extractor/rule34vault.py
+@@ -0,0 +1,103 @@
++# -*- coding: utf-8 -*-
++
++# This program is free software; you can redistribute it and/or modify
++# it under the terms of the GNU General Public License version 2 as
++# published by the Free Software Foundation.
++
++"""Extractors for https://rule34vault.com/"""
++
++from .booru import BooruExtractor
++from .. import text
++
++BASE_PATTERN = r"(?:https?://)?rule34vault\.com"
++
++
++class Rule34vaultExtractor(BooruExtractor):
++    category = "rule34vault"
++    root = "https://rule34vault.com"
++    root_cdn = "https://r34xyz.b-cdn.net"
++    filename_fmt = "{category}_{id}.{extension}"
++    per_page = 100
++
++    def _file_url(self, post):
++        post_id = post["id"]
++        extension = "jpg" if post["type"] == 0 else "mp4"
++        return "{}/posts/{}/{}/{}.{}".format(
++            self.root_cdn, post_id // 1000, post_id, post_id, extension)
++
++    def _prepare(self, post):
++        post.pop("files", None)
++        post["date"] = text.parse_datetime(
++            post["created"], "%Y-%m-%dT%H:%M:%S.%fZ")
++        if "tags" in post:
++            post["tags"] = [t["value"] for t in post["tags"]]
++
++    def _tags(self, post, _):
++        if "tags" not in post:
++            post.update(self._fetch_post(post["id"]))
++
++    def _fetch_post(self, post_id):
++        url = "{}/api/v2/post/{}".format(self.root, post_id)
++        return self.request(url).json()
++
++    def _pagination(self, endpoint, params=None):
++        url = "{}/api{}".format(self.root, endpoint)
++
++        if params is None:
++            params = {}
++        params["CountTotal"] = True
++        params["Skip"] = self.page_start * self.per_page
++        params["take"] = self.per_page
++
++        while True:
++            data = self.request(url, method="POST", json=params).json()
++
++            yield from data["items"]
++
++            if params["Skip"] + params["take"] > data["totalCount"]:
++                return
++            if "cursor" in data:
++                params["cursor"] = data["cursor"]
++            params["Skip"] += params["take"]
++
++
++class Rule34vaultPostExtractor(Rule34vaultExtractor):
++    subcategory = "post"
++    archive_fmt = "{id}"
++    pattern = BASE_PATTERN + r"/post/(\d+)"
++    example = "https://rule34vault.com/post/399437"
++
++    def posts(self):
++        return (self._fetch_post(self.groups[0]),)
++
++
++class Rule34vaultPlaylistExtractor(Rule34vaultExtractor):
++    subcategory = "playlist"
++    directory_fmt = ("{category}", "{playlist_id}")
++    archive_fmt = "p_{playlist_id}_{id}"
++    pattern = BASE_PATTERN + r"/playlists/view/(\d+)"
++    example = "https://rule34vault.com/playlists/view/2"
++
++    def metadata(self):
++        return {"playlist_id": self.groups[0]}
++
++    def posts(self):
++        endpoint = "/v2/post/search/playlist/" + self.groups[0]
++        return self._pagination(endpoint)
++
++
++class Rule34vaultTagExtractor(Rule34vaultExtractor):
++    subcategory = "tag"
++    directory_fmt = ("{category}", "{search_tags}")
++    archive_fmt = "t_{search_tags}_{id}"
++    pattern = BASE_PATTERN + r"/([^/?#]+)$"
++    example = "https://rule34vault.com/TAG"
++
++    def metadata(self):
++        self.tags = text.unquote(self.groups[0]).split("%7C")
++        return {"search_tags": " ".join(self.tags)}
++
++    def posts(self):
++        endpoint = "/v2/post/search/root"
++        params = {"includeTags": [t.replace("_", " ") for t in self.tags]}
++        return self._pagination(endpoint, params)
+diff --git a/gallery_dl/extractor/scrolller.py b/gallery_dl/extractor/scrolller.py
+deleted file mode 100644
+index 9f9f0c4f..00000000
+--- a/gallery_dl/extractor/scrolller.py
++++ /dev/null
+@@ -1,227 +0,0 @@
+-# -*- coding: utf-8 -*-
+-
+-# Copyright 2024 Mike Fährmann
+-#
+-# This program is free software; you can redistribute it and/or modify
+-# it under the terms of the GNU General Public License version 2 as
+-# published by the Free Software Foundation.
+-
+-"""Extractors for https://scrolller.com/"""
+-
+-from .common import Extractor, Message
+-from .. import text, util, exception
+-from ..cache import cache
+-
+-BASE_PATTERN = r"(?:https?://)?(?:www\.)?scrolller\.com"
+-
+-
+-class ScrolllerExtractor(Extractor):
+-    """Base class for scrolller extractors"""
+-    category = "scrolller"
+-    root = "https://scrolller.com"
+-    directory_fmt = ("{category}", "{subredditTitle}")
+-    filename_fmt = "{id}{title:? //}.{extension}"
+-    archive_fmt = "{id}"
+-    request_interval = (0.5, 1.5)
+-
+-    def _init(self):
+-        self.auth_token = None
+-
+-    def items(self):
+-        self.login()
+-
+-        for post in self.posts():
+-
+-            src = max(post["mediaSources"], key=self._sort_key)
+-            post.update(src)
+-            url = src["url"]
+-            text.nameext_from_url(url, post)
+-
+-            yield Message.Directory, post
+-            yield Message.Url, url, post
+-
+-    def posts(self):
+-        return ()
+-
+-    def login(self):
+-        username, password = self._get_auth_info()
+-        if username:
+-            self.auth_token = self._login_impl(username, password)
+-
+-    @cache(maxage=28*86400, keyarg=1)
+-    def _login_impl(self, username, password):
+-        self.log.info("Logging in as %s", username)
+-
+-        variables = {
+-            "username": username,
+-            "password": password,
+-        }
+-
+-        try:
+-            data = self._request_graphql("LoginQuery", variables)
+-        except exception.HttpError as exc:
+-            if exc.status == 403:
+-                raise exception.AuthenticationError()
+-            raise
+-
+-        return data["login"]["token"]
+-
+-    def _request_graphql(self, opname, variables):
+-        url = "https://api.scrolller.com/api/v2/graphql"
+-        headers = {
+-            "Content-Type"  : "text/plain;charset=UTF-8",
+-            "Origin"        : self.root,
+-            "Sec-Fetch-Dest": "empty",
+-            "Sec-Fetch-Mode": "cors",
+-            "Sec-Fetch-Site": "same-site",
+-        }
+-        data = {
+-            "query"        : QUERIES[opname],
+-            "variables"    : variables,
+-            "authorization": self.auth_token,
+-        }
+-        return self.request(
+-            url, method="POST", headers=headers, data=util.json_dumps(data),
+-        ).json()["data"]
+-
+-    def _pagination(self, opname, variables):
+-        while True:
+-            data = self._request_graphql(opname, variables)
+-
+-            while "items" not in data:
+-                data = data.popitem()[1]
+-            yield from data["items"]
+-
+-            if not data["iterator"]:
+-                return
+-            variables["iterator"] = data["iterator"]
+-
+-    def _sort_key(self, src):
+-        return src["width"], not src["isOptimized"]
+-
+-
+-class ScrolllerSubredditExtractor(ScrolllerExtractor):
+-    """Extractor for media from a scrolller subreddit"""
+-    subcategory = "subreddit"
+-    pattern = BASE_PATTERN + r"(/r/[^/?#]+)(?:/?\?([^#]+))?"
+-    example = "https://scrolller.com/r/SUBREDDIT"
+-
+-    def posts(self):
+-        url, query = self.groups
+-        filter = None
+-
+-        if query:
+-            params = text.parse_query(query)
+-            if "filter" in params:
+-                filter = params["filter"].upper().rstrip("S")
+-
+-        variables = {
+-            "url"      : url,
+-            "iterator" : None,
+-            "filter"   : filter,
+-            "hostsDown": None,
+-        }
+-        return self._pagination("SubredditQuery", variables)
+-
+-
+-class ScrolllerFollowingExtractor(ScrolllerExtractor):
+-    """Extractor for followed scrolller subreddits"""
+-    subcategory = "following"
+-    pattern = BASE_PATTERN + r"/following"
+-    example = "https://scrolller.com/following"
+-
+-    def items(self):
+-        self.login()
+-
+-        if not self.auth_token:
+-            raise exception.AuthorizationError("Login required")
+-
+-        variables = {
+-            "iterator" : None,
+-            "hostsDown": None,
+-        }
+-
+-        for subreddit in self._pagination("FollowingQuery", variables):
+-            url = self.root + subreddit["url"]
+-            subreddit["_extractor"] = ScrolllerSubredditExtractor
+-            yield Message.Queue, url, subreddit
+-
+-
+-class ScrolllerPostExtractor(ScrolllerExtractor):
+-    """Extractor for media from a single scrolller post"""
+-    subcategory = "post"
+-    pattern = BASE_PATTERN + r"/(?!r/|following$)([^/?#]+)"
+-    example = "https://scrolller.com/title-slug-a1b2c3d4f5"
+-
+-    def posts(self):
+-        url = "{}/{}".format(self.root, self.groups[0])
+-        page = self.request(url).text
+-        data = util.json_loads(text.extr(
+-            page, '<script>window.scrolllerConfig="', '"</script>')
+-            .replace('\\"', '"'))
+-        return (data["item"],)
+-
+-
+-QUERIES = {
+-
+-    "SubredditQuery": """\
+-query SubredditQuery(
+-    $url: String!
+-    $filter: SubredditPostFilter
+-    $iterator: String
+-) {
+-    getSubreddit(
+-        url: $url
+-    ) {
+-        children(
+-            limit: 50
+-            iterator: $iterator
+-            filter: $filter
+-            disabledHosts: null
+-        ) {
+-            iterator items {
+-                __typename id url title subredditId subredditTitle
+-                subredditUrl redditPath isNsfw albumUrl hasAudio
+-                fullLengthSource gfycatSource redgifsSource ownerAvatar
+-                username displayName isPaid tags isFavorite
+-                mediaSources { url width height isOptimized }
+-                blurredMediaSources { url width height isOptimized }
+-            }
+-        }
+-    }
+-}
+-""",
+-
+-    "FollowingQuery": """\
+-query FollowingQuery(
+-    $iterator: String
+-) {
+-    getFollowing(
+-        limit: 10
+-        iterator: $iterator
+-    ) {
+-        iterator items {
+-            __typename id url title secondaryTitle description createdAt isNsfw
+-            subscribers isComplete itemCount videoCount pictureCount albumCount
+-            isPaid username tags isFollowing
+-            banner { url width height isOptimized }
+-        }
+-    }
+-}
+-""",
+-
+-    "LoginQuery": """\
+-query LoginQuery(
+-    $username: String!,
+-    $password: String!
+-) {
+-    login(
+-        username: $username,
+-        password: $password
+-    ) {
+-        username token expiresAt isAdmin status isPremium
+-    }
+-}
+-""",
+-
+-}
+diff --git a/gallery_dl/extractor/telegraph.py b/gallery_dl/extractor/telegraph.py
+index 468840b2..dd5988f8 100644
+--- a/gallery_dl/extractor/telegraph.py
++++ b/gallery_dl/extractor/telegraph.py
+@@ -49,7 +49,7 @@ class TelegraphGalleryExtractor(GalleryExtractor):
+             url, pos = text.extract(figure, 'src="', '"')
+             if url.startswith("/embed/"):
+                 continue
+-            elif url[0] == "/":
++            elif url.startswith("/"):
+                 url = self.root + url
+             caption, pos = text.extract(figure, "<figcaption>", "<", pos)
+             num += 1
+diff --git a/gallery_dl/extractor/tsumino.py b/gallery_dl/extractor/tsumino.py
+index b196aeb4..bce661a5 100644
+--- a/gallery_dl/extractor/tsumino.py
++++ b/gallery_dl/extractor/tsumino.py
+@@ -148,10 +148,8 @@ class TsuminoSearchExtractor(TsuminoBase, Extractor):
+             data["PageNumber"] += 1
+ 
+     def _parse(self, query):
+-        if not query:
+-            return {}
+         try:
+-            if query[0] == "?":
++            if query.startswith("?"):
+                 return self._parse_simple(query)
+             return self._parse_jsurl(query)
+         except Exception as exc:
+@@ -189,6 +187,8 @@ class TsuminoSearchExtractor(TsuminoBase, Extractor):
+         Example: ~(name~'John*20Doe~age~42~children~(~'Mary~'Bill))
+         Ref: https://github.com/Sage/jsurl
+         """
++        if not data:
++            return {}
+         i = 0
+         imax = len(data)
+ 
+diff --git a/gallery_dl/extractor/urlgalleries.py b/gallery_dl/extractor/urlgalleries.py
+index f7ce44ba..b21709a9 100644
+--- a/gallery_dl/extractor/urlgalleries.py
++++ b/gallery_dl/extractor/urlgalleries.py
+@@ -7,7 +7,7 @@
+ """Extractors for https://urlgalleries.net/"""
+ 
+ from .common import GalleryExtractor, Message
+-from .. import text, exception
++from .. import text
+ 
+ 
+ class UrlgalleriesGalleryExtractor(GalleryExtractor):
+@@ -16,31 +16,27 @@ class UrlgalleriesGalleryExtractor(GalleryExtractor):
+     root = "urlgalleries.net"
+     request_interval = (0.5, 1.0)
+     pattern = r"(?:https?://)(?:(\w+)\.)?urlgalleries\.net/(?:[\w-]+-)?(\d+)"
+-    example = "https://BLOG.urlgalleries.net/gallery-12345/TITLE"
++    example = "https://blog.urlgalleries.net/gallery-12345/TITLE"
+ 
+-    def items(self):
+-        blog, self.gallery_id = self.groups
++    def __init__(self, match):
++        self.blog, self.gallery_id = match.groups()
+         url = "https://{}.urlgalleries.net/porn-gallery-{}/?a=10000".format(
+-            blog, self.gallery_id)
+-
+-        with self.request(url, allow_redirects=False, fatal=...) as response:
+-            if 300 <= response.status_code < 500:
+-                if response.headers.get("location", "").endswith(
+-                        "/not_found_adult.php"):
+-                    raise exception.NotFoundError("gallery")
+-                raise exception.HttpError(None, response)
+-            page = response.text
++            self.blog, self.gallery_id)
++        GalleryExtractor.__init__(self, match, url)
+ 
++    def items(self):
++        page = self.request(self.gallery_url).text
+         imgs = self.images(page)
+         data = self.metadata(page)
+         data["count"] = len(imgs)
++        del page
+ 
+-        root = "https://{}.urlgalleries.net".format(blog)
++        root = "https://{}.urlgalleries.net".format(self.blog)
+         yield Message.Directory, data
+         for data["num"], img in enumerate(imgs, 1):
+-            page = self.request(root + img).text
+-            url = text.extr(page, "window.location.href = '", "'")
+-            yield Message.Queue, url, data
++            response = self.request(
++                root + img, method="HEAD", allow_redirects=False)
++            yield Message.Queue, response.headers["Location"], data
+ 
+     def metadata(self, page):
+         extr = text.extract_from(page)
+diff --git a/gallery_dl/extractor/vk.py b/gallery_dl/extractor/vk.py
+index ea034a79..95eeafe8 100644
+--- a/gallery_dl/extractor/vk.py
++++ b/gallery_dl/extractor/vk.py
+@@ -24,13 +24,6 @@ class VkExtractor(Extractor):
+     root = "https://vk.com"
+     request_interval = (0.5, 1.5)
+ 
+-    def _init(self):
+-        self.offset = text.parse_int(self.config("offset"))
+-
+-    def skip(self, num):
+-        self.offset += num
+-        return num
+-
+     def items(self):
+         sub = re.compile(r"/imp[fg]/").sub
+         sizes = "wzyxrqpo"
+@@ -82,7 +75,7 @@ class VkExtractor(Extractor):
+             "al"       : "1",
+             "direction": "1",
+             "list"     : photos_id,
+-            "offset"   : self.offset,
++            "offset"   : 0,
+         }
+ 
+         while True:
+diff --git a/gallery_dl/extractor/wikimedia.py b/gallery_dl/extractor/wikimedia.py
+index 4eae5375..116f557d 100644
+--- a/gallery_dl/extractor/wikimedia.py
++++ b/gallery_dl/extractor/wikimedia.py
+@@ -193,10 +193,7 @@ class WikimediaArticleExtractor(WikimediaExtractor):
+     def __init__(self, match):
+         WikimediaExtractor.__init__(self, match)
+ 
+-        path = self.groups[-1]
+-        if path[2] == "/":
+-            self.root = self.root + "/" + path[:2]
+-            path = path[3:]
++        path = match.group(match.lastindex)
+         if path.startswith("wiki/"):
+             path = path[5:]
+ 
+diff --git a/gallery_dl/job.py b/gallery_dl/job.py
+index 30801eec..4affd550 100644
+--- a/gallery_dl/job.py
++++ b/gallery_dl/job.py
+@@ -347,9 +347,6 @@ class DownloadJob(Job):
+                 self.status |= 4
+                 self.log.error("Failed to download %s",
+                                pathfmt.filename or url)
+-                if "error" in hooks:
+-                    for callback in hooks["error"]:
+-                        callback(pathfmt)
+                 return
+ 
+         if not pathfmt.temppath:
+@@ -436,8 +433,7 @@ class DownloadJob(Job):
+ 
+                     if status:
+                         self.status |= status
+-                        if (status & 95 and   # not FormatError or OSError
+-                                "_fallback" in kwdict and self.fallback):
++                        if "_fallback" in kwdict and self.fallback:
+                             fallback = kwdict["_fallback"] = \
+                                 iter(kwdict["_fallback"])
+                             try:
+diff --git a/gallery_dl/option.py b/gallery_dl/option.py
+index b38ad743..c4f5b940 100644
+--- a/gallery_dl/option.py
++++ b/gallery_dl/option.py
+@@ -10,7 +10,6 @@
+ 
+ import argparse
+ import logging
+-import os.path
+ import sys
+ from . import job, util, version
+ 
+@@ -153,49 +152,6 @@ class UgoiraAction(argparse.Action):
+         namespace.postprocessors.append(pp)
+ 
+ 
+-class PrintAction(argparse.Action):
+-    def __call__(self, parser, namespace, value, option_string=None):
+-        if self.const:
+-            filename = self.const
+-            base = None
+-            mode = "w"
+-        else:
+-            value, path = value
+-            base, filename = os.path.split(path)
+-            mode = "a"
+-
+-        event, sep, format_string = value.partition(":")
+-        if not sep:
+-            format_string = event
+-            event = ("prepare",)
+-        else:
+-            event = event.strip().lower()
+-            if event not in {"init", "file", "after", "skip", "error",
+-                             "prepare", "prepare-after", "post", "post-after",
+-                             "finalize", "finalize-success", "finalize-error"}:
+-                format_string = value
+-                event = ("prepare",)
+-
+-        if not format_string:
+-            return
+-
+-        if "{" not in format_string and \
+-                " " not in format_string and \
+-                format_string[0] != "\f":
+-            format_string = "{" + format_string + "}"
+-        if format_string[-1] != "\n":
+-            format_string += "\n"
+-
+-        namespace.postprocessors.append({
+-            "name"          : "metadata",
+-            "event"         : event,
+-            "filename"      : filename,
+-            "base-directory": base or ".",
+-            "content-format": format_string,
+-            "open"          : mode,
+-        })
+-
+-
+ class Formatter(argparse.HelpFormatter):
+     """Custom HelpFormatter class to customize help output"""
+     def __init__(self, prog):
+@@ -386,19 +342,6 @@ def build_parser():
+         dest="errorfile", metavar="FILE", action=ConfigAction,
+         help="Add input URLs which returned an error to FILE",
+     )
+-    output.add_argument(
+-        "-N", "--print",
+-        dest="postprocessors", metavar="[EVENT:]FORMAT",
+-        action=PrintAction, const="-", default=[],
+-        help=("Write FORMAT during EVENT (default 'prepare') to standard "
+-              "output. Examples: 'id' or 'post:{md5[:8]}'"),
+-    )
+-    output.add_argument(
+-        "--print-to-file",
+-        dest="postprocessors", metavar="[EVENT:]FORMAT FILE",
+-        action=PrintAction, nargs=2,
+-        help="Append FORMAT during EVENT to FILE",
+-    )
+     output.add_argument(
+         "--list-modules",
+         dest="list_modules", action="store_true",
+@@ -673,7 +616,7 @@ def build_parser():
+     postprocessor = parser.add_argument_group("Post-processing Options")
+     postprocessor.add_argument(
+         "-P", "--postprocessor",
+-        dest="postprocessors", metavar="NAME", action="append",
++        dest="postprocessors", metavar="NAME", action="append", default=[],
+         help="Activate the specified post processor",
+     )
+     postprocessor.add_argument(
+diff --git a/gallery_dl/util.py b/gallery_dl/util.py
+index 6cdd9946..d5bc1717 100644
+--- a/gallery_dl/util.py
++++ b/gallery_dl/util.py
+@@ -403,9 +403,9 @@ def set_mtime(path, mtime):
+         pass
+ 
+ 
+-def cookiestxt_load(fp):
+-    """Parse a Netscape cookies.txt file and add return its Cookies"""
+-    cookies = []
++def cookiestxt_load(fp, cookiejar):
++    """Parse a Netscape cookies.txt file and add its Cookies to 'cookiejar'"""
++    set_cookie = cookiejar.set_cookie
+ 
+     for line in fp:
+ 
+@@ -427,20 +427,18 @@ def cookiestxt_load(fp):
+             name = value
+             value = None
+ 
+-        cookies.append(Cookie(
++        set_cookie(Cookie(
+             0, name, value,
+             None, False,
+             domain,
+             domain_specified == "TRUE",
+-            domain[0] == "." if domain else False,
++            domain.startswith("."),
+             path, False,
+             secure == "TRUE",
+             None if expires == "0" or not expires else expires,
+             False, None, None, {},
+         ))
+ 
+-    return cookies
+-
+ 
+ def cookiestxt_store(fp, cookies):
+     """Write 'cookies' in Netscape cookies.txt format to 'fp'"""
+@@ -458,10 +456,9 @@ def cookiestxt_store(fp, cookies):
+             name = cookie.name
+             value = cookie.value
+ 
+-        domain = cookie.domain
+         write("\t".join((
+-            domain,
+-            "TRUE" if domain and domain[0] == "." else "FALSE",
++            cookie.domain,
++            "TRUE" if cookie.domain.startswith(".") else "FALSE",
+             cookie.path,
+             "TRUE" if cookie.secure else "FALSE",
+             "0" if cookie.expires is None else str(cookie.expires),
+@@ -532,24 +529,6 @@ class HTTPBasicAuth():
+         return request
+ 
+ 
+-class ModuleProxy():
+-    __slots__ = ()
+-
+-    def __getitem__(self, key, modules=sys.modules):
+-        try:
+-            return modules[key]
+-        except KeyError:
+-            pass
+-        try:
+-            __import__(key)
+-        except ImportError:
+-            modules[key] = NONE
+-            return NONE
+-        return modules[key]
+-
+-    __getattr__ = __getitem__
+-
+-
+ class LazyPrompt():
+     __slots__ = ()
+ 
+@@ -558,7 +537,6 @@ class LazyPrompt():
+ 
+ 
+ class NullContext():
+-    __slots__ = ()
+ 
+     def __enter__(self):
+         return None
+@@ -665,7 +643,6 @@ GLOBALS = {
+     "restart"  : raises(exception.RestartExtraction),
+     "hash_sha1": sha1,
+     "hash_md5" : md5,
+-    "std"      : ModuleProxy(),
+     "re"       : re,
+ }
+ 
+diff --git a/gallery_dl/version.py b/gallery_dl/version.py
+index f85f2219..dd96a9ac 100644
+--- a/gallery_dl/version.py
++++ b/gallery_dl/version.py
+@@ -6,5 +6,5 @@
+ # it under the terms of the GNU General Public License version 2 as
+ # published by the Free Software Foundation.
+ 
+-__version__ = "1.28.0-dev"
++__version__ = "1.27.6"
+ __variant__ = None
+diff --git a/scripts/supportedsites.py b/scripts/supportedsites.py
+index 1488428c..6e37dd59 100755
+--- a/scripts/supportedsites.py
++++ b/scripts/supportedsites.py
+@@ -119,6 +119,7 @@ CATEGORY_MAP = {
+     "rule34"         : "Rule 34",
+     "rule34hentai"   : "Rule34Hentai",
+     "rule34us"       : "Rule 34",
++    "rule34vault"    : "R34 Vault",
+     "sankaku"        : "Sankaku Channel",
+     "sankakucomplex" : "Sankaku Complex",
+     "seiga"          : "Niconico Seiga",
+@@ -198,11 +199,11 @@ SUBCATEGORY_MAP = {
+         "feed": "Subscriptions Feed",
+     },
+     "civitai": {
+-        "models": "Model Listings",
+-        "images": "Image Listings",
++        "tag-models": "Tag Searches (Models)",
++        "tag-images": "Tag Searches (Images)",
+         "user-models": "User Models",
+         "user-images": "User Images",
+-        "user-posts" : "User Posts",
++        "user-posts": "User Posts",
+     },
+     "coomerparty": {
+         "discord"       : "",
+@@ -294,9 +295,6 @@ SUBCATEGORY_MAP = {
+     "sankaku": {
+         "books": "Book Searches",
+     },
+-    "scrolller": {
+-        "following": "Followed Subreddits",
+-    },
+     "sexcom": {
+         "pins": "User Pins",
+     },
+@@ -420,7 +418,6 @@ AUTH_MAP = {
+     "ponybooru"      : "API Key",
+     "reddit"         : _OAUTH,
+     "sankaku"        : "Supported",
+-    "scrolller"      : "Supported",
+     "seiga"          : "Supported",
+     "smugmug"        : _OAUTH,
+     "subscribestar"  : "Supported",
+diff --git a/scripts/util.py b/scripts/util.py
+index 48b8d319..629f9b0d 100644
+--- a/scripts/util.py
++++ b/scripts/util.py
+@@ -27,7 +27,7 @@ class lazy():
+     def __enter__(self):
+         return self.buffer
+ 
+-    def __exit__(self, exc_type, exc_value, traceback):
++    def __exit__(self, exc, value, tb):
+         # get content of old file
+         try:
+             with open(self.path, encoding="utf-8") as fp:
+diff --git a/setup.py b/setup.py
+index 44acef9a..5f9dbc87 100644
+--- a/setup.py
++++ b/setup.py
+@@ -136,7 +136,6 @@ def build_setuptools():
+             "Programming Language :: Python :: 3.10",
+             "Programming Language :: Python :: 3.11",
+             "Programming Language :: Python :: 3.12",
+-            "Programming Language :: Python :: 3.13",
+             "Programming Language :: Python :: Implementation :: CPython",
+             "Programming Language :: Python :: Implementation :: PyPy",
+             "Topic :: Internet :: WWW/HTTP",
+diff --git a/test/results/8chan.py b/test/results/8chan.py
+index 1e26c71a..e9dc0cf4 100644
+--- a/test/results/8chan.py
++++ b/test/results/8chan.py
+@@ -10,10 +10,11 @@ _8chan = getattr(gallery_dl.extractor, "8chan")
+ 
+ __tests__ = (
+ {
+-    "#url"  : "https://8chan.moe/vhs/res/4.html",
+-    "#class": _8chan._8chanThreadExtractor,
+-    "#pattern": r"https://8chan\.moe/\.media/[0-9a-f]{64}\.\w+$",
+-    "#count"  : 14,
++    "#url"     : "https://8chan.moe/vhs/res/4.html",
++    "#category": ("", "8chan", "thread"),
++    "#class"   : _8chan._8chanThreadExtractor,
++    "#pattern" : r"https://8chan\.moe/\.media/[0-9a-f]{64}\.\w+$",
++    "#count"   : 14,
+ 
+     "archived"        : False,
+     "autoSage"        : False,
+@@ -50,40 +51,41 @@ __tests__ = (
+ },
+ 
+ {
+-    "#url"  : "https://8chan.moe/vhs/last/4.html",
+-    "#class": _8chan._8chanThreadExtractor,
++    "#url"     : "https://8chan.se/vhs/res/4.html",
++    "#category": ("", "8chan", "thread"),
++    "#class"   : _8chan._8chanThreadExtractor,
+ },
+ 
+ {
+-    "#url"  : "https://8chan.se/vhs/res/4.html",
+-    "#class": _8chan._8chanThreadExtractor,
++    "#url"     : "https://8chan.cc/vhs/res/4.html",
++    "#category": ("", "8chan", "thread"),
++    "#class"   : _8chan._8chanThreadExtractor,
+ },
+ 
+ {
+-    "#url"  : "https://8chan.cc/vhs/res/4.html",
+-    "#class": _8chan._8chanThreadExtractor,
++    "#url"     : "https://8chan.moe/vhs/",
++    "#category": ("", "8chan", "board"),
++    "#class"   : _8chan._8chanBoardExtractor,
+ },
+ 
+ {
+-    "#url"  : "https://8chan.moe/vhs/",
+-    "#class": _8chan._8chanBoardExtractor,
++    "#url"     : "https://8chan.moe/vhs/2.html",
++    "#category": ("", "8chan", "board"),
++    "#class"   : _8chan._8chanBoardExtractor,
++    "#pattern" : _8chan._8chanThreadExtractor.pattern,
++    "#count"   : range(24, 32),
+ },
+ 
+ {
+-    "#url"  : "https://8chan.moe/vhs/2.html",
+-    "#class": _8chan._8chanBoardExtractor,
+-    "#pattern": _8chan._8chanThreadExtractor.pattern,
+-    "#count"  : range(24, 32),
++    "#url"     : "https://8chan.se/vhs/",
++    "#category": ("", "8chan", "board"),
++    "#class"   : _8chan._8chanBoardExtractor,
+ },
+ 
+ {
+-    "#url"  : "https://8chan.se/vhs/",
+-    "#class": _8chan._8chanBoardExtractor,
+-},
+-
+-{
+-    "#url"  : "https://8chan.cc/vhs/",
+-    "#class": _8chan._8chanBoardExtractor,
++    "#url"     : "https://8chan.cc/vhs/",
++    "#category": ("", "8chan", "board"),
++    "#class"   : _8chan._8chanBoardExtractor,
+ },
+ 
+ )
+diff --git a/test/results/bluesky.py b/test/results/bluesky.py
+index 50a0dcd9..a30e4018 100644
+--- a/test/results/bluesky.py
++++ b/test/results/bluesky.py
+@@ -110,22 +110,6 @@ __tests__ = (
+     "#archive" : False,
+ },
+ 
+-{
+-    "#url"     : "https://bsky.app/hashtag/nature",
+-    "#class"   : bluesky.BlueskyHashtagExtractor,
+-    "#range"   : "1-40",
+-    "#count"   : 40,
+-    "#archive" : False,
+-},
+-{
+-    "#url"     : "https://bsky.app/hashtag/top",
+-    "#class"   : bluesky.BlueskyHashtagExtractor,
+-},
+-{
+-    "#url"     : "https://bsky.app/hashtag/nature/latest",
+-    "#class"   : bluesky.BlueskyHashtagExtractor,
+-},
+-
+ {
+     "#url"     : "https://bsky.app/profile/bsky.app/post/3kh5rarr3gn2n",
+     "#category": ("", "bluesky", "post"),
+@@ -243,46 +227,4 @@ __tests__ = (
+     "extension"  : "mp4",
+ },
+ 
+-{
+-    "#url"     : "https://bsky.app/profile/mikf.bsky.social/post/3kmfodjotln2f",
+-    "#comment" : "quote (#6183)",
+-    "#class"   : bluesky.BlueskyPostExtractor,
+-    "#options" : {"quoted": True},
+-    "#urls"    : "https://bsky.social/xrpc/com.atproto.sync.getBlob?did=did:plc:eyhmjdxsnthqhvvszdejaocz&cid=bafkreib6eb7tfozksquveaj3z5msyx3hkniubrulxdys3eftthvmuzrtme",
+-
+-    "author": {
+-        "associated" : dict,
+-        "avatar"     : "https://cdn.bsky.app/img/avatar/plain/did:plc:eyhmjdxsnthqhvvszdejaocz/bafkreigjrftlw7tabtpie32saydttpnoi7276v252vnycr6zt6euef7vdi@jpeg",
+-        "createdAt"  : "2024-01-11T00:27:37.404Z",
+-        "did"        : "did:plc:eyhmjdxsnthqhvvszdejaocz",
+-        "displayName": "フナ",
+-        "handle"     : "ykfuna.bsky.social",
+-        "labels"     : list,
+-    },
+-    "quote_by": {
+-        "avatar"     : "https://cdn.bsky.app/img/avatar/plain/did:plc:cslxjqkeexku6elp5xowxkq7/bafkreic5jqkn5ohqhgsm6zzi7vnapuz54trojv3io4tfkrcyaprl4b2ztm@jpeg",
+-        "createdAt"  : "2024-02-05T00:03:54.087Z",
+-        "did"        : "did:plc:cslxjqkeexku6elp5xowxkq7",
+-        "displayName": "mikf",
+-        "handle"     : "mikf.bsky.social",
+-        "labels"     : list,
+-    },
+-    "quote_id": "3kmfodjotln2f",
+-    "post_id" : "3km4qy5y3jc2z",
+-},
+-
+-{
+-    "#url"     : "https://bsky.app/profile/mikf.bsky.social/post/3kmfp2qktil25",
+-    "#comment" : "quote with media (#6183)",
+-    "#class"   : bluesky.BlueskyPostExtractor,
+-    "#options" : {"quoted": True},
+-    "#urls"    : (
+-        "https://bsky.social/xrpc/com.atproto.sync.getBlob?did=did:plc:cslxjqkeexku6elp5xowxkq7&cid=bafkreiegcyremdrecmnpisci3a3nduc7lm3zdcl76z5o5rd4nstyolrxki",
+-        "https://bsky.social/xrpc/com.atproto.sync.getBlob?did=did:plc:eyhmjdxsnthqhvvszdejaocz&cid=bafkreicojrnwiw5eqo3ko2q6duduyjaoyiqvdc25kuikcedlijtbgvlt5e",
+-
+-    ),
+-
+-    "text"     : {"quote with media", ""},
+-},
+-
+ )
+diff --git a/test/results/bunkr.py b/test/results/bunkr.py
+index 5035c823..a98fb03c 100644
+--- a/test/results/bunkr.py
++++ b/test/results/bunkr.py
+@@ -12,15 +12,15 @@ __tests__ = (
+     "#url"     : "https://bunkr.sk/a/Lktg9Keq",
+     "#category": ("lolisafe", "bunkr", "album"),
+     "#class"   : bunkr.BunkrAlbumExtractor,
+-    "#urls"        : "https://i-burger.bunkr.ru/test-%E3%83%86%E3%82%B9%E3%83%88-%22%26%3E-QjgneIQv.png?download=true",
+-    "#sha1_content": "0c8768055e4e20e7c7259608b67799171b691140",
++    "#urls"        : "https://i-burger.bunkr.ru/test-テスト-\"&>-QjgneIQv.png",
++    "#sha1_content": "961b25d85b5f5bd18cbe3e847ac55925f14d0286",
+ 
+     "album_id"   : "Lktg9Keq",
+     "album_name" : "test テスト \"&>",
+     "album_size" : "182 B",
+     "count"      : 1,
+     "extension"  : "png",
+-    "file"       : "https://i-burger.bunkr.ru/test-%E3%83%86%E3%82%B9%E3%83%88-%22%26%3E-QjgneIQv.png?download=true",
++    "file"       : "https://i-burger.bunkr.ru/test-テスト-\"&>-QjgneIQv.png",
+     "filename"   : "test-テスト-\"&>-QjgneIQv",
+     "id"         : "QjgneIQv",
+     "name"       : "test-テスト-\"&>",
+@@ -33,10 +33,10 @@ __tests__ = (
+     "#category": ("lolisafe", "bunkr", "album"),
+     "#class"   : bunkr.BunkrAlbumExtractor,
+     "#urls"        : (
+-        "https://i-milkshake.bunkr.ru/image-sZrQUeOx.jpg?download=true",
++        "https://i-milkshake.bunkr.ru/image-sZrQUeOx.jpg",
+         "https://burger.bunkr.ru/video-gLn1hgpw.mp4",
+     ),
+-    "#sha1_content": "caf7c3d3439d94e83b3c24ddaf5a3a48aa057519",
++    "#sha1_content": "80914b8190ad001662f64e3b0b9c02ea3872c584",
+ 
+     "album_id"   : "iXTTc1o2",
+     "album_name" : "test2",
+@@ -54,12 +54,7 @@ __tests__ = (
+     "#category": ("lolisafe", "bunkr", "album"),
+     "#class"   : bunkr.BunkrAlbumExtractor,
+     "#pattern" : r"https://(i-)?meatballs.bunkr.ru/\w+",
+-    "#count"   : 7,
+-},
+-
+-{
+-    "#url"     : "https://bunkr.ps/a/Lktg9Keq",
+-    "#class"   : bunkr.BunkrAlbumExtractor,
++    "#count"   : 9,
+ },
+ 
+ {
+@@ -173,30 +168,30 @@ __tests__ = (
+     "#url"     : "https://bunkr.black/i/image-sZrQUeOx.jpg",
+     "#category": ("lolisafe", "bunkr", "media"),
+     "#class"   : bunkr.BunkrMediaExtractor,
+-    "#urls"        : "https://i-milkshake.bunkr.ru/image-sZrQUeOx.jpg?download=true",
+-    "#sha1_content": "caf7c3d3439d94e83b3c24ddaf5a3a48aa057519",
++    "#urls"        : "https://i-milkshake.bunkr.ru/image-sZrQUeOx.jpg",
++    "#sha1_content": "55998743751dfe008d0e95605114fcbfa7dc4de8",
+ 
+     "count"    : 1,
+     "extension": "jpg",
+-    "file"     : "https://i-milkshake.bunkr.ru/image-sZrQUeOx.jpg?download=true",
++    "file"     : "https://i-milkshake.bunkr.ru/image-sZrQUeOx.jpg",
+     "filename" : "image-sZrQUeOx",
+     "id"       : "sZrQUeOx",
+     "name"     : "image",
+ },
+ 
+ {
+-    "#url"     : "https://bunkrrr.org/d/dJuETSzKLrUps",
++    "#url"     : "https://bunkrrr.org/d/sample-1-F3aGP907.zip",
+     "#category": ("lolisafe", "bunkr", "media"),
+     "#class"   : bunkr.BunkrMediaExtractor,
+-    "#urls"        : "https://burger.bunkr.ru/file-r5fmwjdd.zip",
+-    "#sha1_content": "102ddd7894fe39b3843098fc51f972a0af938f45",
++    "#urls"        : "https://burger.bunkr.ru/sample-1-F3aGP907.zip",
++    "#sha1_content": "d342c3982efc4b69dc18b2d4801fd08290e1ff12",
+ 
+     "count"    : 1,
+     "extension": "zip",
+-    "file"     : "https://burger.bunkr.ru/file-r5fmwjdd.zip",
+-    "filename" : "file-r5fmwjdd",
+-    "id"       : "r5fmwjdd",
+-    "name"     : "file",
++    "file"     : "https://burger.bunkr.ru/sample-1-F3aGP907.zip",
++    "filename" : "sample-1-F3aGP907",
++    "id"       : "F3aGP907",
++    "name"     : "sample-1",
+ },
+ 
+ )
+diff --git a/test/results/civitai.py b/test/results/civitai.py
+index 24976749..08e13f7e 100644
+--- a/test/results/civitai.py
++++ b/test/results/civitai.py
+@@ -5,7 +5,6 @@
+ # published by the Free Software Foundation.
+ 
+ from gallery_dl.extractor import civitai
+-from gallery_dl import exception
+ 
+ 
+ __tests__ = (
+@@ -27,15 +26,13 @@ __tests__ = (
+         "minor"      : False,
+         "name"       : "メイド　クラシック/maid classic",
+         "nsfwLevel"  : 1,
+-        "type"       : "LORA",
++        "type"       : "LORA"
+     },
+     "user"   : {
+         "image"   : None,
+         "username": "bolero537"
+     },
+-    "file"   : {
+-        "uuid": str,
+-    },
++    "file"   : dict,
+     "version": dict,
+     "num"    : range(1, 3),
+ },
+@@ -63,10 +60,7 @@ __tests__ = (
+         "username": "bolero537"
+     },
+     "file"   : {
+-        "id"  : {26887862, 26887856, 26887852},
+-        "uuid": {"52b6efa7-801c-4901-90b4-fa3964d23480",
+-                 "c4d3bcd5-0e23-4f4e-9f34-d13b2f2bf14c",
+-                 "68568d22-c4f3-45cb-ac32-82f1cedf968f"},
++        "id": {26887862, 26887856, 26887852},
+     },
+     "model"  : {
+         "id": 703211,
+@@ -77,7 +71,7 @@ __tests__ = (
+ {
+     "#url"  : "https://civitai.com/images/26962948",
+     "#class": civitai.CivitaiImageExtractor,
+-    "#options"     : {"quality": "w", "metadata": True},
++    "#options"     : {"quality": "w"},
+     "#urls"        : "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/69bf3279-df2c-4ec8-b795-479e9cd3db1b/w/00014-3150861441.png",
+     "#sha1_content": "a9a9d08f5fcdbc1e1eec7f203717f9df97b7a671",
+ 
+@@ -92,52 +86,16 @@ __tests__ = (
+     "postId"   : 6030721,
+     "stats"    : dict,
+     "url"      : "69bf3279-df2c-4ec8-b795-479e9cd3db1b",
+-    "uuid"     : "69bf3279-df2c-4ec8-b795-479e9cd3db1b",
+-    "width"    : 1152,
+     "user"     : {
+         "username": "bolero537",
+     },
+-    "generation": {
+-        "canRemix"  : True,
+-        "external"  : None,
+-        "generationProcess": "img2img",
+-        "resources" : list,
+-        "techniques": [],
+-        "tools"     : [],
+-        "meta"      : {
+-            "Denoising strength": "0.4",
+-            "Model"         : "boleromix_XL_V1.3",
+-            "Model hash"    : "afaf521da2",
+-            "Size"          : "1152x1536",
+-            "Tiled Diffusion scale factor": "1.5",
+-            "Tiled Diffusion upscaler": "R-ESRGAN 4x+ Anime6B",
+-            "VAE"           : "sdxl_vae.safetensors",
+-            "Version"       : "v1.7.0",
+-            "cfgScale"      : 7,
+-            "negativePrompt": "negativeXL_D,(worst quality,extra legs,extra arms,extra ears,bad fingers,extra fingers,bad anatomy, missing fingers, lowres,username, artist name, text,pubic hair,bar censor,censored,multipul angle,split view,realistic,3D:1)",
+-            "prompt"        : "masterpiece,ultra-detailed,best quality,8K,illustration,cute face,clean skin ,shiny hair,girl,ultra-detailed-eyes,simple background, <lora:add-detail-xl:1> <lora:classic maid_XL_V1.0:1> maid, maid apron, maid headdress, long sleeves,tray,tea,cup,skirt lift",
+-            "resources"     : list,
+-            "sampler"       : "DPM++ 2M Karras",
+-            "seed"          : 3150861441,
+-            "steps"         : 20,
+-            "hashes"        : {
+-                "lora:add-detail-xl": "9c783c8ce46c",
+-                "lora:classic maid_XL_V1.0": "e8f6e4297112",
+-                "model": "afaf521da2",
+-                "vae": "735e4c3a44",
+-            },
+-            "TI hashes"     : {
+-                "negativeXL_D": "fff5d51ab655",
+-            },
+-        },
+-    },
++    "width"    : 1152,
+ },
+ 
+ {
+-    "#url"    : "https://civitai.com/posts/6877551",
+-    "#class"  : civitai.CivitaiPostExtractor,
+-    "#options": {"metadata": "generation"},
+-    "#urls"   : [
++    "#url"  : "https://civitai.com/posts/6877551",
++    "#class": civitai.CivitaiPostExtractor,
++    "#urls" : [
+         "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/6220fa0f-9037-4b1d-bfbd-a740a06eeb7c/original=true/30748752.png",
+         "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/cd1edb7f-7b50-4da5-bf23-d38f24d8aef0/original=true/30748747.png",
+         "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/cfd5b231-accd-49bd-8bde-370880f63aa6/original=true/30748733.png",
+@@ -147,41 +105,16 @@ __tests__ = (
+         "id"  : 6877551,
+         "date": "dt:2024-09-22 12:54:15",
+     },
+-    "file": {
+-        "id"  : {30748752, 30748747, 30748733},
+-        "uuid": {"6220fa0f-9037-4b1d-bfbd-a740a06eeb7c",
+-                 "cd1edb7f-7b50-4da5-bf23-d38f24d8aef0",
+-                 "cfd5b231-accd-49bd-8bde-370880f63aa6"},
+-        "generation": {
+-            "resources" : list,
+-            "techniques": [],
+-            "tools"     : [],
+-            "meta"      : {
+-                "prompt"        : str,
+-                "negativePrompt": str,
+-            },
+-        },
+-    },
+ },
+ 
+ {
+     "#url"  : "https://civitai.com/tag/mecha",
+-    "#class": civitai.CivitaiTagExtractor,
++    "#class": civitai.CivitaiTagModelsExtractor,
+ },
+ 
+ {
+     "#url"  : "https://civitai.com/images?tags=482",
+-    "#class": civitai.CivitaiImagesExtractor,
+-},
+-
+-{
+-    "#url"  : "https://civitai.com/images?modelVersionId=786644",
+-    "#class": civitai.CivitaiImagesExtractor,
+-},
+-
+-{
+-    "#url"  : "https://civitai.com/models",
+-    "#class": civitai.CivitaiModelsExtractor,
++    "#class": civitai.CivitaiTagImagesExtractor,
+ },
+ 
+ {
+@@ -221,24 +154,4 @@ __tests__ = (
+     "#count"  : 50,
+ },
+ 
+-{
+-    "#url"     : "https://civitai.com/user/USER/images?section=reactions",
+-    "#category": ("", "civitai", "reactions"),
+-    "#class"   : civitai.CivitaiUserImagesExtractor,
+-    "#auth"    : True,
+-    "#urls"    : (
+-        "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/dd29c97a-1e95-4186-8df5-632736cbae79/original=true/00012-2489035818.png",
+-        "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/5c4efa68-bb58-47c5-a716-98cd0f51f047/original=true/00013-4238863814.png",
+-        "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/69bf3279-df2c-4ec8-b795-479e9cd3db1b/original=true/00014-3150861441.png",
+-    ),
+-},
+-
+-{
+-    "#url"     : "https://civitai.com/user/USER/images?section=reactions",
+-    "#category": ("", "civitai", "reactions"),
+-    "#class"   : civitai.CivitaiUserImagesExtractor,
+-    "#auth"     : False,
+-    "#exception": exception.AuthorizationError,
+-},
+-
+ )
+diff --git a/test/results/fandom.py b/test/results/fandom.py
+index 2a314043..69ce88d1 100644
+--- a/test/results/fandom.py
++++ b/test/results/fandom.py
+@@ -92,14 +92,6 @@ __tests__ = (
+     "metadata" : {},
+ },
+ 
+-{
+-    "#url"     : "https://discogs.fandom.com/zh/wiki/File:CH-0430D2.jpg",
+-    "#comment" : "non-English language prefix (#6370)",
+-    "#category": ("wikimedia", "fandom-discogs", "file"),
+-    "#class"   : wikimedia.WikimediaArticleExtractor,
+-    "#urls"    : "https://static.wikia.nocookie.net/discogs/images/a/ab/CH-0430D2.jpg/revision/latest?cb=20241007150151&path-prefix=zh",
+-},
+-
+ {
+     "#url"     : "https://projectsekai.fandom.com/wiki/Project_SEKAI_Wiki",
+     "#category": ("wikimedia", "fandom-projectsekai", "article"),
+diff --git a/test/results/lensdump.py b/test/results/lensdump.py
+index 91f633c0..b6a030ee 100644
+--- a/test/results/lensdump.py
++++ b/test/results/lensdump.py
+@@ -10,6 +10,7 @@ from gallery_dl.extractor import lensdump
+ __tests__ = (
+ {
+     "#url"     : "https://lensdump.com/a/1IhJr",
++    "#category": ("", "lensdump", "album"),
+     "#class"   : lensdump.LensdumpAlbumExtractor,
+     "#pattern" : r"https://[abcd]\.l3n\.co/i/tq\w{4}\.png",
+ 
+@@ -21,44 +22,15 @@ __tests__ = (
+     "width"    : int,
+ },
+ 
+-{
+-    "#url"     : "https://lensdump.com/a/tA4lA",
+-    "#comment" : "2 pages",
+-    "#class"   : lensdump.LensdumpAlbumExtractor,
+-    "#pattern" : r"https://[abcd]\.l3n\.co/i/\w{6}\.(jpe?g|png)",
+-    "#count"   : 64,
+-},
+-
+-{
+-    "#url"     : "https://lensdump.com/vstar925",
+-    "#class"   : lensdump.LensdumpAlbumsExtractor,
+-    "#urls"    : (
+-        "https://lensdump.com/a/tX1uA",
+-        "https://lensdump.com/a/R0gfK",
+-        "https://lensdump.com/a/RSOMv",
+-        "https://lensdump.com/a/9TbdT",
+-    ),
+-},
+-
+-{
+-    "#url"     : "https://lensdump.com/vstar925/?sort=likes_desc&page=1",
+-    "#comment" : "custom sort order",
+-    "#class"   : lensdump.LensdumpAlbumsExtractor,
+-    "#urls"    : (
+-        "https://lensdump.com/a/9TbdT",
+-        "https://lensdump.com/a/RSOMv",
+-        "https://lensdump.com/a/R0gfK",
+-        "https://lensdump.com/a/tX1uA",
+-    ),
+-},
+-
+ {
+     "#url"     : "https://lensdump.com/vstar925/albums",
++    "#category": ("", "lensdump", "albums"),
+     "#class"   : lensdump.LensdumpAlbumsExtractor,
+ },
+ 
+ {
+     "#url"     : "https://lensdump.com/i/tyoAyM",
++    "#category": ("", "lensdump", "image"),
+     "#class"   : lensdump.LensdumpImageExtractor,
+     "#urls"        : "https://c.l3n.co/i/tyoAyM.webp",
+     "#sha1_content": "1aa749ed2c0cf679ec8e1df60068edaf3875de46",
+@@ -75,6 +47,7 @@ __tests__ = (
+ 
+ {
+     "#url"     : "https://c.l3n.co/i/tyoAyM.webp",
++    "#category": ("", "lensdump", "image"),
+     "#class"   : lensdump.LensdumpImageExtractor,
+     "#urls"    : "https://c.l3n.co/i/tyoAyM.webp",
+ 
+@@ -90,11 +63,13 @@ __tests__ = (
+ 
+ {
+     "#url"     : "https://i.lensdump.com/i/tyoAyM",
++    "#category": ("", "lensdump", "image"),
+     "#class"   : lensdump.LensdumpImageExtractor,
+ },
+ 
+ {
+     "#url"     : "https://i3.lensdump.com/i/tyoAyM",
++    "#category": ("", "lensdump", "image"),
+     "#class"   : lensdump.LensdumpImageExtractor,
+ },
+ 
+diff --git a/test/results/mangadex.py b/test/results/mangadex.py
+index 817b0941..ae1c7ab1 100644
+--- a/test/results/mangadex.py
++++ b/test/results/mangadex.py
+@@ -81,8 +81,8 @@ __tests__ = (
+     "#count"   : 2,
+ 
+     "manga"   : "Souten no Koumori",
+-    "lang"    : {"fr", "it"},
+-    "language": {"French", "Italian"},
++    "lang"    : r"re:fr|it",
++    "language": r"re:French|Italian",
+ },
+ 
+ {
+@@ -134,31 +134,10 @@ __tests__ = (
+     "#category": ("", "mangadex", "list-feed"),
+     "#class"   : mangadex.MangadexListExtractor,
+     "#urls"    : (
+-        "https://mangadex.org/chapter/fa8a695d-260f-4dcc-95a3-1f30e66d6571",
+         "https://mangadex.org/chapter/c765d6d5-5712-4360-be0b-0c8e0914fc94",
++        "https://mangadex.org/chapter/fa8a695d-260f-4dcc-95a3-1f30e66d6571",
+         "https://mangadex.org/chapter/788766b9-41c6-422e-97ba-552f03ba9655",
+     ),
+ },
+ 
+-{
+-    "#url"     : "https://mangadex.org/author/7222d0d5-836c-4bf3-9174-72bceade8c87/kotoyama",
+-    "#class"   : mangadex.MangadexAuthorExtractor,
+-    "#urls"    : (
+-        "https://mangadex.org/title/259dfd8a-f06a-4825-8fa6-a2dcd7274230",
+-        "https://mangadex.org/title/d0c88e3b-ea64-4e07-9841-c1d2ac982f4a",
+-        "https://mangadex.org/title/f48bbb5f-8a23-4dea-8177-eb2dbbcbf4fa",
+-        "https://mangadex.org/title/00b68132-4e69-4ff9-ad4b-29138b377dc8",
+-        "https://mangadex.org/title/f1b70bba-3873-4c22-afa3-1d1c78299cd9",
+-        "https://mangadex.org/title/41cd6fa7-3e53-4900-88e6-4a06cd7df9ad",
+-    ),
+-},
+-
+-{
+-    "#url"     : "https://mangadex.org/author/254efca2-0ac0-432c-a3a3-55b7e207e87d/flipflops",
+-    "#class"   : mangadex.MangadexAuthorExtractor,
+-    "#pattern" : mangadex.MangadexMangaExtractor.pattern,
+-    "#options" : {"lang": "en"},
+-    "#count"   : ">= 15",
+-},
+-
+ )
+diff --git a/test/results/newgrounds.py b/test/results/newgrounds.py
+index 8ff37b2d..8bdfd37e 100644
+--- a/test/results/newgrounds.py
++++ b/test/results/newgrounds.py
+@@ -267,67 +267,48 @@ From The ZJ "Late """,
+ 
+ {
+     "#url"     : "https://tomfulp.newgrounds.com/art",
++    "#category": ("", "newgrounds", "art"),
+     "#class"   : newgrounds.NewgroundsArtExtractor,
+     "#pattern" : newgrounds.NewgroundsImageExtractor.pattern,
+     "#count"   : ">= 3",
+ },
+ 
+-{
+-    "#url"     : "https://tomfulp.newgrounds.com/art/page/3",
+-    "#class"   : newgrounds.NewgroundsArtExtractor,
+-},
+-
+-{
+-    "#url"     : "https://tomfulp.newgrounds.com/art?page=3",
+-    "#class"   : newgrounds.NewgroundsArtExtractor,
+-},
+-
+ {
+     "#url"     : "https://tomfulp.newgrounds.com/audio",
++    "#category": ("", "newgrounds", "audio"),
+     "#class"   : newgrounds.NewgroundsAudioExtractor,
+     "#pattern" : r"https://(audio\.ngfiles\.com/\d+/\d+_.+\.mp3|uploads\.ungrounded\.net/.+\.png)",
+     "#count"   : ">= 10",
+ },
+ 
+-{
+-    "#url"     : "https://tomfulp.newgrounds.com/audio?page=3",
+-    "#class"   : newgrounds.NewgroundsAudioExtractor,
+-},
+-
+ {
+     "#url"     : "https://tomfulp.newgrounds.com/movies",
++    "#category": ("", "newgrounds", "movies"),
+     "#class"   : newgrounds.NewgroundsMoviesExtractor,
+     "#pattern" : r"https://uploads.ungrounded.net(/alternate)?/\d+/\d+_.+",
+     "#range"   : "1-10",
+     "#count"   : 10,
+ },
+ 
+-{
+-    "#url"     : "https://tomfulp.newgrounds.com/movies/?page=3",
+-    "#class"   : newgrounds.NewgroundsMoviesExtractor,
+-},
+-
+ {
+     "#url"     : "https://tomfulp.newgrounds.com/games",
++    "#category": ("", "newgrounds", "games"),
+     "#class"   : newgrounds.NewgroundsGamesExtractor,
+     "#pattern" : r"https://uploads.ungrounded.net(/alternate)?/(\d+/\d+_.+|tmp/.+)",
+     "#range"   : "1-10",
+     "#count"   : 10,
+ },
+ 
+-{
+-    "#url"     : "https://tomfulp.newgrounds.com/games?page=3",
+-    "#class"   : newgrounds.NewgroundsGamesExtractor,
+-},
+-
+ {
+     "#url"     : "https://tomfulp.newgrounds.com",
++    "#category": ("", "newgrounds", "user"),
+     "#class"   : newgrounds.NewgroundsUserExtractor,
+     "#urls"    : "https://tomfulp.newgrounds.com/art",
+ },
+ 
+ {
+     "#url"     : "https://tomfulp.newgrounds.com",
++    "#category": ("", "newgrounds", "user"),
+     "#class"   : newgrounds.NewgroundsUserExtractor,
+     "#options" : {"include": "all"},
+     "#urls"    : (
+@@ -340,47 +321,42 @@ From The ZJ "Late """,
+ 
+ {
+     "#url"     : "https://tomfulp.newgrounds.com/favorites/art",
++    "#category": ("", "newgrounds", "favorite"),
+     "#class"   : newgrounds.NewgroundsFavoriteExtractor,
+     "#range"   : "1-10",
+     "#count"   : ">= 10",
+ },
+ 
+-{
+-    "#url"     : "https://tomfulp.newgrounds.com/favorites/art?page=3",
+-    "#class"   : newgrounds.NewgroundsFavoriteExtractor,
+-},
+-
+ {
+     "#url"     : "https://tomfulp.newgrounds.com/favorites/audio",
++    "#category": ("", "newgrounds", "favorite"),
+     "#class"   : newgrounds.NewgroundsFavoriteExtractor,
+ },
+ 
+ {
+     "#url"     : "https://tomfulp.newgrounds.com/favorites/movies",
++    "#category": ("", "newgrounds", "favorite"),
+     "#class"   : newgrounds.NewgroundsFavoriteExtractor,
+ },
+ 
+ {
+     "#url"     : "https://tomfulp.newgrounds.com/favorites/",
++    "#category": ("", "newgrounds", "favorite"),
+     "#class"   : newgrounds.NewgroundsFavoriteExtractor,
+ },
+ 
+ {
+     "#url"     : "https://tomfulp.newgrounds.com/favorites/following",
++    "#category": ("", "newgrounds", "following"),
+     "#class"   : newgrounds.NewgroundsFollowingExtractor,
+     "#pattern" : newgrounds.NewgroundsUserExtractor.pattern,
+     "#range"   : "76-125",
+     "#count"   : 50,
+ },
+ 
+-{
+-    "#url"     : "https://tomfulp.newgrounds.com/favorites/following?page=3",
+-    "#class"   : newgrounds.NewgroundsFollowingExtractor,
+-},
+-
+-
+ {
+     "#url"     : "https://www.newgrounds.com/search/conduct/art?terms=tree",
++    "#category": ("", "newgrounds", "search"),
+     "#class"   : newgrounds.NewgroundsSearchExtractor,
+     "#pattern" : newgrounds.NewgroundsImageExtractor.pattern,
+     "#range"   : "1-10",
+@@ -391,6 +367,7 @@ From The ZJ "Late """,
+ 
+ {
+     "#url"     : "https://www.newgrounds.com/search/conduct/movies?terms=tree",
++    "#category": ("", "newgrounds", "search"),
+     "#class"   : newgrounds.NewgroundsSearchExtractor,
+     "#pattern" : r"https://uploads.ungrounded.net(/alternate)?/\d+/\d+",
+     "#range"   : "1-10",
+@@ -399,6 +376,7 @@ From The ZJ "Late """,
+ 
+ {
+     "#url"     : "https://www.newgrounds.com/search/conduct/audio?advanced=1&terms=tree+green+nature&match=tdtu&genre=5&suitabilities=e%2Cm",
++    "#category": ("", "newgrounds", "search"),
+     "#class"   : newgrounds.NewgroundsSearchExtractor,
+ },
+ 
+diff --git a/test/results/patreon.py b/test/results/patreon.py
+index f8cdaf10..b8fc1bb2 100644
+--- a/test/results/patreon.py
++++ b/test/results/patreon.py
+@@ -43,11 +43,6 @@ __tests__ = (
+     "#exception": exception.NotFoundError,
+ },
+ 
+-{
+-    "#url"     : "https://www.patreon.com/c/koveliana",
+-    "#class"   : patreon.PatreonCreatorExtractor,
+-},
+-
+ {
+     "#url"     : "https://www.patreon.com/user?u=2931440",
+     "#class"   : patreon.PatreonCreatorExtractor,
+diff --git a/test/results/pinterest.py b/test/results/pinterest.py
+index 8436c4aa..08234c01 100644
+--- a/test/results/pinterest.py
++++ b/test/results/pinterest.py
+@@ -23,38 +23,9 @@ __tests__ = (
+ {
+     "#url"     : "https://www.pinterest.com/pin/422564377542934214/",
+     "#comment" : "video pin (#1189)",
++    "#category": ("", "pinterest", "pin"),
+     "#class"   : pinterest.PinterestPinExtractor,
+     "#pattern" : r"https://v\d*\.pinimg\.com/videos/mc/hls/d7/22/ff/d722ff00ab2352981b89974b37909de8.m3u8",
+-    "#exception": exception.NotFoundError,
+-},
+-
+-{
+-    "#url"     : "https://jp.pinterest.com/pin/858146904010573850/",
+-    "#comment" : "story pin with images",
+-    "#class"   : pinterest.PinterestPinExtractor,
+-    "#urls"    : (
+-        "https://i.pinimg.com/originals/0f/b0/8c/0fb08c519067dd263a1fcfecea775450.jpg",
+-        "https://i.pinimg.com/originals/2f/27/f3/2f27f3eb781b107ce58bf588c12a12b7.jpg",
+-        "https://i.pinimg.com/originals/55/fd/df/55fddf8d26aa0d96071af52ac6a0c25f.jpg",
+-    ),
+-},
+-
+-{
+-    "#url"     : "https://www.pinterest.com/pin/63824519713049795/",
+-    "#comment" : "story pin with video (#6188)",
+-    "#class"   : pinterest.PinterestPinExtractor,
+-    "#urls"    : "ytdl:https://v1.pinimg.com/videos/iht/hls/7a/b0/cc/7ab0cc56dcbfc1508b8d650af7b0a593.m3u8",
+-
+-    "extension"     : "mp4",
+-    "_ytdl_manifest": "hls",
+-},
+-
+-{
+-    "#url"     : "https://jp.pinterest.com/pin/851532242064221228/",
+-    "#comment" : "story pin with text",
+-    "#class"   : pinterest.PinterestPinExtractor,
+-    "#range"   : "2",
+-    "#urls"    : "text:Everskies character+outfits i made",
+ },
+ 
+ {
+@@ -66,8 +37,10 @@ __tests__ = (
+ 
+ {
+     "#url"     : "https://www.pinterest.com/g1952849/test-/",
++    "#category": ("", "pinterest", "board"),
+     "#class"   : pinterest.PinterestBoardExtractor,
+-    "#urls"    : "https://i.pinimg.com/originals/d4/f4/7f/d4f47fa2fce4c4c28475af5d94972904.jpg",
++    "#pattern" : r"https://i\.pinimg\.com/originals/",
++    "#count"   : 2,
+ },
+ 
+ {
+@@ -130,14 +103,14 @@ __tests__ = (
+     "#category": ("", "pinterest", "allpins"),
+     "#class"   : pinterest.PinterestAllpinsExtractor,
+     "#pattern" : r"https://i\.pinimg\.com/originals/[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f]{32}\.\w{3}",
+-    "#count"   : 9,
++    "#count"   : 7,
+ },
+ 
+ {
+     "#url"     : "https://www.pinterest.de/digitalmomblog/_created/",
+     "#category": ("", "pinterest", "created"),
+     "#class"   : pinterest.PinterestCreatedExtractor,
+-    "#pattern" : r"ytdl:|https://i\.pinimg\.com/originals/[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f]{32}\.(jpg|png|webp)",
++    "#pattern" : r"ytdl:|https://i\.pinimg\.com/originals/[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f]{32}\.(jpg|png)",
+     "#range"   : "1-10",
+     "#count"   : 10,
+ },
+diff --git a/test/results/pixiv.py b/test/results/pixiv.py
+index d3f5bde4..59805752 100644
+--- a/test/results/pixiv.py
++++ b/test/results/pixiv.py
+@@ -70,13 +70,6 @@ __tests__ = (
+     "#exception": exception.NotFoundError,
+ },
+ 
+-{
+-    "#url"     : "https://www.pixiv.net/en/users/56514424/artworks",
+-    "#comment" : "limit_sanity_level_360.png in artworks results (#5435, #6339)",
+-    "#class"   : pixiv.PixivArtworksExtractor,
+-    "#count"   : ">= 39",
+-},
+-
+ {
+     "#url"     : "https://www.pixiv.net/en/users/173530/manga",
+     "#category": ("", "pixiv", "artworks"),
+@@ -273,18 +266,10 @@ __tests__ = (
+     ],
+ },
+ 
+-{
+-    "#url"     : "https://www.pixiv.net/en/artworks/104582860",
+-    "#comment" : "deleted limit_sanity_level_360.png work (#6339)",
+-    "#class"   : pixiv.PixivWorkExtractor,
+-    "#count"   : 0,
+-},
+-
+ {
+     "#url"     : "https://www.pixiv.net/en/artworks/103983466",
+     "#comment" : "empty 'caption' in App API response (#4327, #5191)",
+     "#class"   : pixiv.PixivWorkExtractor,
+-    "#options" : {"captions": True},
+ 
+     "caption": r"re:Either she doesn't know how to pose or she can't move with that much clothing on her, in any case she's very well dressed for a holiday trip around town. Lots of stuff to see and a perfect day to grab some sweet pastries at the bakery.<br />...",
+ },
+diff --git a/test/results/reddit.py b/test/results/reddit.py
+index 1221fa5c..55623337 100644
+--- a/test/results/reddit.py
++++ b/test/results/reddit.py
+@@ -171,6 +171,7 @@ __tests__ = (
+ {
+     "#url"     : "https://www.reddit.com/r/RobloxArt/comments/15ko0qu/",
+     "#comment" : "comment embeds (#5366)",
++    "#category": ("", "reddit", "submission"),
+     "#class"   : reddit.RedditSubmissionExtractor,
+     "#options" : {"comments": 10},
+     "#urls"    : (
+@@ -179,14 +180,6 @@ __tests__ = (
+     ),
+ },
+ 
+-{
+-    "#url"     : "https://www.reddit.com/r/RobloxArt/comments/15ko0qu/",
+-    "#comment" : "disabled comment embeds (#6357)",
+-    "#class"   : reddit.RedditSubmissionExtractor,
+-    "#options" : {"comments": 10, "embeds": False},
+-    "#urls"    : "https://i.redd.it/ppt5yciyipgb1.jpg",
+-},
+-
+ {
+     "#url"     : "https://www.reddit.com/user/TheSpiritTree/comments/srilyf/",
+     "#comment" : "user page submission (#2301)",
+diff --git a/test/results/rule34vault.py b/test/results/rule34vault.py
+new file mode 100644
+index 00000000..2fe31a1f
+--- /dev/null
++++ b/test/results/rule34vault.py
+@@ -0,0 +1,41 @@
++# -*- coding: utf-8 -*-
++
++# This program is free software; you can redistribute it and/or modify
++# it under the terms of the GNU General Public License version 2 as
++# published by the Free Software Foundation.
++
++from gallery_dl.extractor import rule34vault
++
++
++__tests__ = (
++{
++    "#url"  : "https://rule34vault.com/sfw",
++    "#class": rule34vault.Rule34vaultTagExtractor,
++    "#pattern": r"https://r34xyz\.b-cdn\.net/posts/\d+/\d+/\d+\.(jpg|mp4)",
++    "#range"  : "1-10",
++    "#count"  : 10,
++},
++
++{
++    "#url"  : "https://rule34vault.com/post/486545",
++    "#class": rule34vault.Rule34vaultPostExtractor,
++    "#pattern"     : r"https://r34xyz\.b-cdn.net/posts/486/486545/486545\.jpg",
++    "#sha1_content": "8f53c4c9d049842d23b51fb3cf8ce11bcbe21f07",
++},
++
++{
++    "#url"    : "https://rule34vault.com/post/382937",
++    "#comment": "video",
++    "#class"  : rule34vault.Rule34vaultPostExtractor,
++    "#pattern"     : r"https://r34xyz\.b-cdn.net/posts/382/382937/382937\.mp4",
++    "#sha1_content": "b962e3e2304139767c3792508353e6e83a85a2af",
++},
++
++{
++    "#url"  : "https://rule34vault.com/playlists/view/20164",
++    "#class": rule34vault.Rule34vaultPlaylistExtractor,
++    "#pattern": r"https://r34xyz\.b-cdn\.net/posts/\d+/\d+/\d+\.(jpg|mp4)",
++    "#count"  : 55,
++},
++
++)
+diff --git a/test/results/scrolller.py b/test/results/scrolller.py
+deleted file mode 100644
+index 6d34fa1f..00000000
+--- a/test/results/scrolller.py
++++ /dev/null
+@@ -1,81 +0,0 @@
+-# -*- coding: utf-8 -*-
+-
+-# This program is free software; you can redistribute it and/or modify
+-# it under the terms of the GNU General Public License version 2 as
+-# published by the Free Software Foundation.
+-
+-from gallery_dl.extractor import scrolller
+-
+-
+-__tests__ = (
+-{
+-    "#url"    : "https://scrolller.com/r/AmateurPhotography",
+-    "#class"  : scrolller.ScrolllerSubredditExtractor,
+-    "#pattern": r"https://\w+\.scrolller\.com/(\w+/)?[\w-]+-\w+\.(jpg|png)",
+-    "#range"  : "1-100",
+-    "#count"  : 100,
+-
+-    "albumUrl"        : None,
+-    "displayName"     : None,
+-    "fullLengthSource": None,
+-    "gfycatSource"    : None,
+-    "hasAudio"        : None,
+-    "height"          : int,
+-    "id"              : int,
+-    "isFavorite"      : False,
+-    "isNsfw"          : False,
+-    "isOptimized"     : bool,
+-    "isPaid"          : None,
+-    "mediaSources"    : list,
+-    "ownerAvatar"     : None,
+-    "redditPath"      : r"re:/r/AmateurPhotography/comments/...",
+-    "redgifsSource"   : None,
+-    "subredditId"     : {0, 413},
+-    "subredditTitle"  : "AmateurPhotography",
+-    "subredditUrl"    : "/r/AmateurPhotography",
+-    "tags"            : None,
+-    "title"           : str,
+-    "url"             : str,
+-    "username"        : None,
+-    "width"           : int,
+-},
+-
+-{
+-    "#url"  : "https://scrolller.com/cabin-in-northern-finland-7nagf1929p",
+-    "#class": scrolller.ScrolllerPostExtractor,
+-    "#urls" : "https://yocto.scrolller.com/cabin-in-northern-finland-93vjsuxmcz.jpg",
+-
+-    "albumUrl"        : None,
+-    "displayName"     : None,
+-    "extension"       : "jpg",
+-    "filename"        : "cabin-in-northern-finland-93vjsuxmcz",
+-    "fullLengthSource": None,
+-    "gfycatSource"    : None,
+-    "hasAudio"        : None,
+-    "height"          : 1350,
+-    "id"              : 10478722,
+-    "isNsfw"          : False,
+-    "isOptimized"     : False,
+-    "isPaid"          : None,
+-    "mediaSources"    : list,
+-    "ownerAvatar"     : None,
+-    "redditPath"      : "/r/AmateurPhotography/comments/jj048q/cabin_in_northern_finland/",
+-    "redgifsSource"   : None,
+-    "subredditId"     : 0,
+-    "subredditTitle"  : "AmateurPhotography",
+-    "subredditUrl"    : "/r/AmateurPhotography",
+-    "tags"            : None,
+-    "title"           : "Cabin in northern Finland",
+-    "url"             : "https://yocto.scrolller.com/cabin-in-northern-finland-93vjsuxmcz.jpg",
+-    "username"        : None,
+-    "width"           : 1080,
+-},
+-
+-{
+-    "#url"    : "https://scrolller.com/following",
+-    "#class"  : scrolller.ScrolllerFollowingExtractor,
+-    "#pattern": scrolller.ScrolllerSubredditExtractor.pattern,
+-    "#auth"   : True,
+-},
+-
+-)
+diff --git a/test/results/wikigg.py b/test/results/wikigg.py
+index f64259fe..ffc5cb70 100644
+--- a/test/results/wikigg.py
++++ b/test/results/wikigg.py
+@@ -21,13 +21,4 @@ __tests__ = (
+     "#class"   : wikimedia.WikimediaArticleExtractor,
+ },
+ 
+-{
+-    "#url"     : "https://terraria.wiki.gg/de/wiki/Golem",
+-    "#comment" : "non-English language prefix (#6370)",
+-    "#category": ("wikimedia", "wikigg-terraria", "article"),
+-    "#class"   : wikimedia.WikimediaArticleExtractor,
+-    "#count"   : "> 45",
+-    "#archive" : False,
+-},
+-
+ )
+diff --git a/test/test_extractor.py b/test/test_extractor.py
+index cc85fb2b..e622fa8e 100644
+--- a/test/test_extractor.py
++++ b/test/test_extractor.py
+@@ -168,17 +168,12 @@ class TestExtractorModule(unittest.TestCase):
+ 
+     def test_init(self):
+         """Test for exceptions in Extractor.initialize() and .finalize()"""
+-        def fail_request(*args, **kwargs):
+-            self.fail("called 'request() during initialization")
+-
+         for cls in extractor.extractors():
+             if cls.category == "ytdl":
+                 continue
+             extr = cls.from_url(cls.example)
+             if not extr and cls.basecategory and not cls.instances:
+                 continue
+-
+-            extr.request = fail_request
+             extr.initialize()
+             extr.finalize()
+ 
+diff --git a/test/test_results.py b/test/test_results.py
+index f36f7984..ed9c9a93 100644
+--- a/test/test_results.py
++++ b/test/test_results.py
+@@ -358,7 +358,7 @@ class TestPathfmt():
+     def __enter__(self):
+         return self
+ 
+-    def __exit__(self, exc_type, exc_value, traceback):
++    def __exit__(self, *args):
+         pass
+ 
+     def open(self, mode):
+diff --git a/test/test_util.py b/test/test_util.py
+index 888a70a0..e2db29bf 100644
+--- a/test/test_util.py
++++ b/test/test_util.py
+@@ -205,8 +205,9 @@ class TestCookiesTxt(unittest.TestCase):
+     def test_cookiestxt_load(self):
+ 
+         def _assert(content, expected):
+-            cookies = util.cookiestxt_load(io.StringIO(content, None))
+-            for c, e in zip(cookies, expected):
++            jar = http.cookiejar.CookieJar()
++            util.cookiestxt_load(io.StringIO(content, None), jar)
++            for c, e in zip(jar, expected):
+                 self.assertEqual(c.__dict__, e.__dict__)
+ 
+         _assert("", [])
+@@ -252,7 +253,8 @@ class TestCookiesTxt(unittest.TestCase):
+         )
+ 
+         with self.assertRaises(ValueError):
+-            util.cookiestxt_load("example.org\tTRUE\t/\tTRUE\t0\tname")
++            util.cookiestxt_load("example.org\tTRUE\t/\tTRUE\t0\tname",
++                                 http.cookiejar.CookieJar())
+ 
+     def test_cookiestxt_store(self):
+ 
+@@ -830,34 +832,6 @@ def hash(value):
+             i += 1
+         self.assertEqual(i, 0)
+ 
+-    def test_module_proxy(self):
+-        proxy = util.ModuleProxy()
+-
+-        self.assertIs(proxy.os, os)
+-        self.assertIs(proxy.os.path, os.path)
+-        self.assertIs(proxy["os"], os)
+-        self.assertIs(proxy["os.path"], os.path)
+-        self.assertIs(proxy["os"].path, os.path)
+-
+-        self.assertIs(proxy.abcdefghi, util.NONE)
+-        self.assertIs(proxy["abcdefghi"], util.NONE)
+-        self.assertIs(proxy["abc.def.ghi"], util.NONE)
+-        self.assertIs(proxy["os.path2"], util.NONE)
+-
+-    def test_null_context(self):
+-        with util.NullContext():
+-            pass
+-
+-        with util.NullContext() as ctx:
+-            self.assertIs(ctx, None)
+-
+-        try:
+-            with util.NullContext() as ctx:
+-                exc_orig = ValueError()
+-                raise exc_orig
+-        except ValueError as exc:
+-            self.assertIs(exc, exc_orig)
+-
+ 
+ class TestExtractor():
+     category = "test_category"
